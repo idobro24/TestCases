@@ -263,10 +263,27 @@ object CsvImport {
 
     private val numbering = Regex("^\\s*(?:\\d+[.)]|[-•*])\\s+")
 
-    private fun parseSteps(raw: String): List<String> =
-        raw.split('\n', '|')
-            .map { it.replace(numbering, "").trim() }
-            .filter { it.isNotEmpty() }
+    /**
+     * Каждая строка — отдельный шаг. Но строки со сдвигом вправо под пронумерованным шагом
+     * (так их пишет наш экспорт) — это продолжение того же шага, например список внутри него.
+     */
+    private fun parseSteps(raw: String): List<String> {
+        val lines = raw.replace("\r", "").split('\n', '|')
+        val numbered = lines.firstOrNull { it.isNotBlank() }?.let { Regex("^\\d+[.)]\\s").containsMatchIn(it) } == true
+        val steps = ArrayList<String>()
+        for (line in lines) {
+            if (line.isBlank()) continue
+            val inner = numbered && steps.isNotEmpty() &&
+                line.startsWith(Bullets.INNER) && !line[Bullets.INNER.length].isWhitespace()
+            if (inner) {
+                steps[steps.lastIndex] += "\n" + line.trim()
+            } else {
+                val step = line.replace(numbering, "").trim()
+                if (step.isNotEmpty()) steps.add(step)
+            }
+        }
+        return steps
+    }
 
     private fun isYes(raw: String): Boolean =
         normalize(raw) in setOf("да", "yes", "true", "1", "x", "+", "есть")

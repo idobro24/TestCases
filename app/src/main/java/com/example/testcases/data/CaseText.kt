@@ -27,7 +27,7 @@ object CaseText {
         block("Предусловия", tc.preconditions)
         block(
             "Шаги",
-            tc.stepList.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString("\n")
+            Bullets.numberedSteps(tc.stepList)
         )
         block("Ожидаемый результат", tc.expectedResult)
         return sb.toString().trimEnd()

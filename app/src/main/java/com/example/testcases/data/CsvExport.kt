@@ -27,9 +27,7 @@ object CsvExport {
         val rows = ArrayList<List<String>>(cases.size + 1)
         rows.add(header)
         for (c in cases) {
-            val steps = c.stepList
-                .mapIndexed { i, s -> "${i + 1}. $s" }
-                .joinToString("\n")
+            val steps = Bullets.numberedSteps(c.stepList)
             rows.add(
                 listOf(
                     c.sectionId?.let { sectionNames[it] }.orEmpty(),

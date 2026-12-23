@@ -150,7 +150,8 @@ internal fun BugSection(
                     value = description,
                     onChange = onDescriptionChange,
                     label = "Что не так (фактический результат)",
-                    minLines = 3
+                    minLines = 3,
+                    bullets = true
                 )
 
                 Text(

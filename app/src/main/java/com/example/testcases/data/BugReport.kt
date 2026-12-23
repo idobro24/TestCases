@@ -129,7 +129,7 @@ object BugReport {
         block("Предусловия", tc.preconditions)
         block(
             "Шаги воспроизведения",
-            tc.stepList.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString("\n")
+            Bullets.numberedSteps(tc.stepList)
         )
         block("Ожидаемый результат", tc.expectedResult)
 
