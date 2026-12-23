@@ -19,6 +19,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.testcases.data.CloudSync
 import com.example.testcases.ui.CaseListScreen
 import com.example.testcases.ui.EditorScreen
 import com.example.testcases.ui.ImportScreen
@@ -34,6 +35,17 @@ private val LightScrim = android.graphics.Color.argb(0xE6, 0xFF, 0xFF, 0xFF)
 private val DarkScrim = android.graphics.Color.argb(0x80, 0x1B, 0x1B, 0x1B)
 
 class MainActivity : ComponentActivity() {
+    // Проекты с общим доступом синхронизируются, пока приложение на экране
+    override fun onStart() {
+        super.onStart()
+        CloudSync.start(applicationContext)
+    }
+
+    override fun onStop() {
+        CloudSync.stop(applicationContext)
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
