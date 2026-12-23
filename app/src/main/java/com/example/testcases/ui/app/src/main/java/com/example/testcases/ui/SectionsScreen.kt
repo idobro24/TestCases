@@ -58,6 +58,7 @@ fun SectionsScreen(
     val inTab = sections.filter { it.inTab(tab) }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var showMoveToTab by rememberSaveable { mutableStateOf(false) }
+    var showCopy by rememberSaveable { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
@@ -99,6 +100,23 @@ fun SectionsScreen(
                 duration = SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) vm.restoreStatuses(previous)
+        }
+    }
+
+    fun showCopied(result: CopyResult?) {
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            if (result == null) {
+                snackbar.showSnackbar("Не удалось скопировать разделы")
+                return@launch
+            }
+            val elsewhere = result.projectId != vm.currentProjectId.value
+            val answer = snackbar.showSnackbar(
+                message = "Скопировано в «${result.projectName}»: разделов ${result.sections}, кейсов ${result.cases}",
+                actionLabel = if (elsewhere) "Открыть" else null,
+                duration = SnackbarDuration.Long
+            )
+            if (answer == SnackbarResult.ActionPerformed) vm.selectProject(result.projectId)
         }
     }
 
@@ -220,6 +238,7 @@ fun SectionsScreen(
                         },
                         onReset = { showResetSelected = true },
                         onMoveToTab = { showMoveToTab = true },
+                        onCopy = { showCopy = true },
                         onDelete = { showDeleteSelected = true }
                     )
                 } else {
@@ -319,6 +338,20 @@ fun SectionsScreen(
                 showCreate = false
             },
             onDismiss = { showCreate = false }
+        )
+    }
+
+    if (showCopy) {
+        CopySectionsDialog(
+            vm = vm,
+            sectionCount = selected.size,
+            caseCount = all.orEmpty().count { it.sectionId != null && it.sectionId in selected },
+            onConfirm = { request ->
+                vm.copySections(selected, request) { showCopied(it) }
+                showCopy = false
+                exitSelection()
+            },
+            onDismiss = { showCopy = false }
         )
     }
 
@@ -503,6 +536,7 @@ private fun SelectionHeader(
     onSelectAll: () -> Unit,
     onReset: () -> Unit,
     onMoveToTab: () -> Unit,
+    onCopy: () -> Unit,
     onDelete: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -523,6 +557,13 @@ private fun SelectionHeader(
                 Icon(Icons.Rounded.MoreVert, contentDescription = "Ещё")
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text("Копировать в проект…") },
+                    onClick = {
+                        menu = false
+                        onCopy()
+                    }
+                )
                 DropdownMenuItem(
                     text = { Text("Во вкладку…") },
                     onClick = {
