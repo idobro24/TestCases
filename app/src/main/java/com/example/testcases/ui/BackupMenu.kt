@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +45,7 @@ private class PendingRestore(
 )
 
 /**
- * Меню «⋮» на главном экране: выгрузить все кейсы проекта в Excel,
+ * Меню «⋮» на главном экране: открыть общий доступ к проекту, выгрузить все кейсы проекта в Excel,
  * обменяться результатами прогона с другим устройством,
  * сохранить полную копию данных одним файлом и восстановить данные из такой копии.
  */
@@ -59,6 +60,7 @@ fun BackupMenu(vm: TestCaseViewModel) {
 
     var open by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var showCloud by rememberSaveable { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingRestore?>(null) }
     val pendingResults by vm.pendingResults.collectAsStateWithLifecycle()
     val resultsBusy by vm.resultsBusy.collectAsStateWithLifecycle()
@@ -91,6 +93,13 @@ fun BackupMenu(vm: TestCaseViewModel) {
             Icon(Icons.Rounded.MoreVert, contentDescription = "Меню")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text("Общий доступ") },
+                onClick = {
+                    open = false
+                    showCloud = true
+                }
+            )
             DropdownMenuItem(
                 text = { Text("Экспорт в Excel (все кейсы)") },
                 onClick = {
@@ -164,6 +173,10 @@ fun BackupMenu(vm: TestCaseViewModel) {
                 }
             )
         }
+    }
+
+    if (showCloud) {
+        CloudShareDialog(vm = vm, onDismiss = { showCloud = false })
     }
 
     if (busy || resultsBusy) {
