@@ -169,7 +169,7 @@ fun CaseListScreen(
             val result = snackbar.showSnackbar(
                 message = "${tc.code} удалён",
                 actionLabel = "Отменить",
-                duration = SnackbarDuration.Short
+                duration = SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) vm.restore(tc)
         }
@@ -403,22 +403,19 @@ fun CaseListScreen(
                             onStatusChange = {}
                         )
                     } else {
-                        SwipeActionBox(
+                        TestCaseCard(
+                            tc = tc,
+                            sectionName = cardSection,
                             modifier = Modifier.animateItem(),
-                            onDelete = { deleteWithUndo(tc) },
-                            onCopy = { copyCase(tc) }
-                        ) {
-                            TestCaseCard(
-                                tc = tc,
-                                sectionName = cardSection,
-                                onClick = { onOpen(tc.id) },
-                                onLongClick = {
-                                    selectionMode = true
-                                    selected = setOf(tc.id)
-                                },
-                                onStatusChange = { vm.setStatus(tc, it) }
-                            )
-                        }
+                            onClick = { onOpen(tc.id) },
+                            onLongClick = {
+                                selectionMode = true
+                                selected = setOf(tc.id)
+                            },
+                            onStatusChange = { vm.setStatus(tc, it) },
+                            onCopy = { copyCase(tc) },
+                            onDelete = { deleteWithUndo(tc) }
+                        )
                     }
                 }
             }
@@ -776,7 +773,9 @@ private fun TestCaseCard(
     modifier: Modifier = Modifier,
     selectionMode: Boolean = false,
     selected: Boolean = false,
-    onLongClick: (() -> Unit)? = null
+    onLongClick: (() -> Unit)? = null,
+    onCopy: () -> Unit = {},
+    onDelete: () -> Unit = {}
 ) {
     Surface(
         modifier = modifier,
@@ -852,12 +851,16 @@ private fun TestCaseCard(
                     val n = tc.stepList.size
                     if (selectionMode) {
                         Checkbox(checked = selected, onCheckedChange = null)
-                    } else if (n > 0) {
-                        Text(
-                            "$n ${plural(n, "шаг", "шага", "шагов")}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    } else {
+                        if (n > 0) {
+                            Text(
+                                "$n ${plural(n, "шаг", "шага", "шагов")}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(Modifier.width(4.dp))
+                        }
+                        CaseMenu(tc.code, onCopy, onDelete)
                     }
                 }
             }
@@ -946,72 +949,44 @@ private fun StatusPill(status: Status, onSelect: (Status) -> Unit, enabled: Bool
     }
 }
 
-// ---------------------------------------------------------------- swipe
+// ---------------------------------------------------------------- меню карточки
 
-/** Свайп влево — удалить, вправо — сделать копию. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Копирование и удаление кейса. Только через меню: свайп срабатывал случайно при листании списка. */
 @Composable
-private fun SwipeActionBox(
-    modifier: Modifier = Modifier,
-    onDelete: () -> Unit,
-    onCopy: () -> Unit,
-    content: @Composable () -> Unit
-) {
-    val currentOnDelete by rememberUpdatedState(onDelete)
-    val currentOnCopy by rememberUpdatedState(onCopy)
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            when (value) {
-                SwipeToDismissBoxValue.EndToStart -> {
-                    currentOnDelete()
-                    true
-                }
-                SwipeToDismissBoxValue.StartToEnd -> {
-                    currentOnCopy()
-                    false // карточка возвращается на место
-                }
-                else -> false
-            }
+private fun CaseMenu(code: String, onCopy: () -> Unit, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp)) {
+            Icon(
+                Icons.Rounded.MoreVert,
+                contentDescription = "Действия с кейсом $code",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-    )
-    SwipeToDismissBox(
-        state = state,
-        modifier = modifier,
-        backgroundContent = {
-            when (state.dismissDirection) {
-                SwipeToDismissBoxValue.EndToStart -> Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.error),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text("Копировать") },
+                leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
+                onClick = {
+                    open = false
+                    onCopy()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Удалить", color = MaterialTheme.colorScheme.error) },
+                leadingIcon = {
                     Icon(
                         Icons.Rounded.Delete,
-                        contentDescription = "Удалить",
-                        tint = Color.White,
-                        modifier = Modifier.padding(end = 24.dp)
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error
                     )
+                },
+                onClick = {
+                    open = false
+                    onDelete()
                 }
-                SwipeToDismissBoxValue.StartToEnd -> Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    Icon(
-                        Icons.Rounded.ContentCopy,
-                        contentDescription = "Копировать",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.padding(start = 24.dp)
-                    )
-                }
-                else -> {}
-            }
+            )
         }
-    ) {
-        content()
     }
 }
 
