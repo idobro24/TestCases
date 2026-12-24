@@ -71,6 +71,7 @@ object CloudSync {
     private const val OTHERS_PERIOD = 60_000L
     private const val FULL_PERIOD = 60 * 60 * 1000L
     private const val CHUNK = 150
+    private const val SMALL_CHUNK = 10
     private const val MAX_BUG = 5000
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -137,6 +138,9 @@ object CloudSync {
     private var links = mutableListOf<Link>()
     private var loop: Job? = null
     private var othersAt = 0L
+
+    /** Сколько записей отправляем одним пакетом. */
+    private var chunk = CHUNK
 
     // ------------------------------------------------------------------ запуск
 
@@ -371,7 +375,7 @@ object CloudSync {
         // Кейсы удаляем раньше проекта: правила доступа проверяют по нему владельца
         CloudApi.cases(token, remoteId, null)
             .map { CloudApi.delete(CloudApi.casePath(remoteId, it.id)) }
-            .chunked(CHUNK)
+            .chunked(SMALL_CHUNK)
             .forEach { CloudApi.commit(token, it) }
         CloudApi.commit(token, listOf(CloudApi.delete(path)))
     }
@@ -557,8 +561,22 @@ object CloudSync {
             .maxByOrNull { Instant.parse(it) }.orEmpty()
         if (writes.isNotEmpty() || remote.isNotEmpty()) save(app)
 
-        writes.chunked(CHUNK).forEach { part ->
-            val versions = CloudApi.commit(token, part.map { it.json() })
+        // Новый проект отправляем отдельно: правила доступа к кейсам смотрят на уже сохранённый проект
+        val first = if (link.sent) 0 else 1
+        val parts = ArrayDeque((listOf(writes.take(first)) + writes.drop(first).chunked(chunk)).filter { it.isNotEmpty() })
+        while (parts.isNotEmpty()) {
+            val part = parts.removeFirst()
+            val versions = try {
+                CloudApi.commit(token, part.map { it.json() })
+            } catch (e: CloudException) {
+                // Правила разрешают не больше 20 обращений к проекту на пакет: делим на маленькие
+                if (e.code != "PERMISSION_DENIED" || part.size <= SMALL_CHUNK) throw e
+                chunk = SMALL_CHUNK
+                val rest = part + parts.flatten()
+                parts.clear()
+                parts.addAll(rest.chunked(chunk))
+                continue
+            }
             part.forEachIndexed { i, w -> w.done(versions[i]) }
             save(app)
         }
