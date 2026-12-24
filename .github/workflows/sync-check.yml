@@ -1,0 +1,21 @@
+name: Sync check
+on:
+  push:
+    branches: [sync-check]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: 8.9}
+      - run: pip install playwright && python3 -m playwright install --with-deps chromium
+      - run: |
+          LIM=1 python3 synctest/fake.py 8300 > /tmp/fake.log 2>&1 &
+          python3 -m http.server 8301 -d docs > /dev/null 2>&1 &
+          sleep 1
+          gradle testDebugUnitTest --console=plain 2>&1 | tee out.txt; test ${PIPESTATUS[0]} -eq 0
+      - if: failure()
+        run: tail -50 /tmp/fake.log
