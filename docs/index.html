@@ -427,7 +427,7 @@ document.addEventListener("pointerup",drop);document.addEventListener("pointerca
    по этому видно, на какой стороне его изменили. Изменили с двух сторон сразу: остаётся более поздняя правка.
    Протокол общий с Android (CloudSync.kt), менять нужно в обоих местах. */
 const CKEY="AIzaSyBURRrz-GS1xD5AlTFbxSHPitR19m2bQnI",DOCS="projects/testcases-df1a1/databases/(default)/documents",STORE="https://firestore.googleapis.com/v1/",AUTH="https://identitytoolkit.googleapis.com/v1/accounts:";
-const YK="tc.sync",blankY=()=>({email:"",uid:"",refresh:"",links:[]});let Y=blankY(),tok=null,yBusy=false,yAgain=false,yErr="",yAll=0,yT,yDraw=false,srv=null;const fullAt={};
+const YK="tc.sync",blankY=()=>({email:"",uid:"",refresh:"",links:[]});let Y=blankY(),tok=null,yBusy=false,yAgain=false,yErr="",yAll=0,yT,yDraw=false,srv=null;const fullAt={};let yChunk=150;
 const loadY=()=>{try{Y=JSON.parse(localStorage.getItem(YK))||blankY()}catch(e){Y=blankY()}},saveY=()=>{try{localStorage.setItem(YK,JSON.stringify(Y))}catch(e){throw Error("В браузере закончилось место.")}};
 const linkOf=p=>p&&Y.links.find(l=>l.pid===p.id&&l.at===p.at);
 const cErr=(m,code)=>Object.assign(Error(m),{code});
@@ -537,7 +537,10 @@ async function syncOnce(l,full){
   l.cur=rem.reduce((m,r)=>r.updatedAt>m?r.updatedAt:m,l.cur||"");
   if(touched){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){D=JSON.parse(before);Object.assign(l,JSON.parse(beforeY));throw Error("В браузере закончилось место.")}if(pend_undo())snack();yDraw=true}
   if(touched||W.length||rem.length)saveY();
-  for(let i=0;i<W.length;i+=200){const part=W.slice(i,i+200),v=await commit(part.map(w=>typeof w[0]==="function"?w[0]():w[0]));part.forEach((w,j)=>w[1](v[j]));saveY()}
+  /* Новый проект отправляем отдельно: правила доступа к кейсам смотрят на уже сохранённый проект */
+  const first=l.sent?0:1,cut=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};let parts=[...cut(W.slice(0,first),1),...cut(W.slice(first),yChunk)];
+  while(parts.length){const part=parts.shift();let v;try{v=await commit(part.map(w=>typeof w[0]==="function"?w[0]():w[0]))}catch(e){/* правила разрешают не больше 20 обращений к проекту на пакет */if(e.code!=="PERMISSION_DENIED"||part.length<=10)throw e;yChunk=10;parts=cut([part,...parts].flat(),yChunk);continue}
+    part.forEach((w,j)=>w[1](v[j]));saveY()}
   l.ok=Date.now();if(full)fullAt[l.rid]=l.ok}
 /* Отмена вернула бы и то, что пришло с другого устройства */
 const pend_undo=()=>!$("#ts").hidden&&$("#ts button")?.textContent==="Отменить";
