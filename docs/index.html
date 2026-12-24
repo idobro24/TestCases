@@ -593,11 +593,12 @@ const signIn=()=>{const m=$("#cm").value.trim().toLowerCase(),w=$("#cw").value,e
 function cloudView(){
   if(!Y.refresh){modal("Синхронизация",`<p>Кейсы, статусы и баги будут одинаковыми на всех ваших устройствах: здесь и в приложении для Android.</p><p class="mu">Войдите с той же почтой и паролем, что и в приложении для Android.</p><label>Почта<input id="cm" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(Y.email)}"></label><label>Пароль<input id="cw" type="password" autocomplete="current-password"></label><p class="err" id="cx" role="alert" hidden></p>`,[["Войти",()=>{signIn();return false},"p"],["Не помню пароль",()=>{location.href="client/"}],["Закрыть"]]);return}
   const p=project(),l=linkOf(p),free=(srv||[]).filter(s=>!s.closing&&!Y.links.some(x=>x.rid===s.id));
+  const twin=free.some(s=>low(s.name)===low(p.name)),send=[twin?"Отправить этот проект отдельно":`Синхронизировать «${p.name}»`,()=>{enable();return false},twin?"":"p"];
   const state=l?`<p>Проект «${esc(p.name)}» синхронизируется сам, пока страница открыта.</p>${yErr?`<p class="err">${esc(yErr)}</p>`:l.ok?`<p class="mu">Последний раз: ${new Date(l.ok).toLocaleString("ru",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}</p>`:""}`:`<p>Проект «${esc(p.name)}» (${nCases(cases().length)}) пока только на этом устройстве.</p>`;
-  modal("Синхронизация",state+(srv?free.length?`<p>${l?"Ещё":"Уже"} на сервере:</p>`:"":`<p class="mu">Смотрю, что есть на сервере…</p>`),[...(l?[["Синхронизировать сейчас",()=>{for(const k in fullAt)delete fullAt[k];cloudRun("Синхронизирую",()=>syncLink(l))();return false},"p"]]:[]),
-    ...(srv&&!l&&!free.length?[["Синхронизировать этот проект",()=>{enable();return false},"p"]]:[]),
-    ...free.map(s=>[`Подключить «${s.name}»`,()=>{joinAsk(s);return false},l?"":"p"]),
-    ...(srv&&!l&&free.length?[["Отправить этот проект отдельно",()=>{enable();return false}]]:[]),
+  modal("Синхронизация",state+(srv?free.length?`<p class="mu">На сервере есть и другие проекты: их можно подключить к этому устройству.</p>`:"":`<p class="mu">Смотрю, что есть на сервере…</p>`),[...(l?[["Синхронизировать сейчас",()=>{for(const k in fullAt)delete fullAt[k];cloudRun("Синхронизирую",()=>syncLink(l))();return false},"p"]]:[]),
+    ...(srv&&!l&&!twin?[send]:[]),
+    ...free.map(s=>[`Подключить «${s.name}»`,()=>{joinAsk(s);return false},!l&&low(s.name)===low(p.name)?"p":""]),
+    ...(srv&&!l&&twin?[send]:[]),
     ...(l?[["Отключить на этом устройстве",()=>{modal("Отключить синхронизацию?",`<p>Кейсы останутся и здесь, и на сервере, но изменения больше не будут передаваться.</p>`,[["Отключить",()=>{Y.links=Y.links.filter(x=>x!==l);saveY();closeM();render();return false},"dn"],["Отмена"]]);return false}]]:[]),
     [`Выйти (${Y.email})`,()=>{Object.assign(Y,{refresh:""});tok=null;srv=null;saveY();closeM();render();return false}],["Закрыть"]]);
   if(!srv)ownProjects().then(r=>{srv=r;if($("#ov .md")?.getAttribute("aria-label")==="Синхронизация")cloudView()},e=>{if($("#ov .md")?.getAttribute("aria-label")==="Синхронизация")modal("Синхронизация",state+`<p class="err">${esc(e.message)}</p>`,[["Повторить",()=>{cloudView();return false},"p"],[`Выйти (${Y.email})`,()=>{Y.refresh="";tok=null;saveY();closeM();render();return false}],["Закрыть"]])})}
