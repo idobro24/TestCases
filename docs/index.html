@@ -1,158 +1,432 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тест-кейсы">
+<meta name="theme-color" content="#F3F5FA" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0F1220" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <title>Тест-кейсы</title>
 <style>
-:root{--bg:#F3F5FA;--sf:#fff;--tx:#161A26;--mu:#585E72;--ol:#DADEE9;--pr:#3648C9;--pc:#E1E5FF;--on:#fff;--so:#fff;--nr:#656B7E;--ok:#12804B;--bad:#C42B3E;--blk:#B9740A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1220;--sf:#181C2C;--tx:#E4E6F0;--mu:#A9AEC2;--ol:#2E3448;--pr:#B7C0FF;--pc:#2A3596;--on:#0F1A6B;--so:#10131F;--nr:#9AA0B4;--ok:#4CD08C;--bad:#FF7A88;--blk:#F2B84B}}
-:root[data-theme="dark"]{--bg:#0F1220;--sf:#181C2C;--tx:#E4E6F0;--mu:#A9AEC2;--ol:#2E3448;--pr:#B7C0FF;--pc:#2A3596;--on:#0F1A6B;--so:#10131F;--nr:#9AA0B4;--ok:#4CD08C;--bad:#FF7A88;--blk:#F2B84B}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#F3F5FA;--sf:#fff;--tx:#161A26;--mu:#585E72;--ol:#DADEE9;--pr:#3648C9;--pc:#E1E5FF;--on:#fff;--so:#fff;--nr:#656B7E;--ok:#12804B;--bad:#C42B3E;--blk:#9A5F05;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1220;--sf:#181C2C;--tx:#E4E6F0;--mu:#A9AEC2;--ol:#2E3448;--pr:#B7C0FF;--pc:#2A3596;--on:#0F1A6B;--so:#10131F;--nr:#9AA0B4;--ok:#4CD08C;--bad:#FF7A88;--blk:#F2B84B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1220;--sf:#181C2C;--tx:#E4E6F0;--mu:#A9AEC2;--ol:#2E3448;--pr:#B7C0FF;--pc:#2A3596;--on:#0F1A6B;--so:#10131F;--nr:#9AA0B4;--ok:#4CD08C;--bad:#FF7A88;--blk:#F2B84B;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-h1{font-size:28px;margin:0;letter-spacing:-.5px}h2{font-size:18px;margin:0}h3{margin:0;font-size:20px}
-.w{max-width:1000px;margin:0 auto;padding:16px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
-.mu{color:var(--mu)}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}.c{text-align:center;padding:32px 0}
-.g{display:grid;grid-template-columns:230px 1fr;gap:16px;margin-top:16px}main{display:flex;flex-direction:column;gap:12px;min-width:0}
-.nav{display:flex;flex-direction:column;gap:6px;align-self:start}
-@media(max-width:760px){.g{grid-template-columns:1fr}.nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}.nav>*{flex:none}}
-.b,.nv,.ch{font:inherit;cursor:pointer;border:1px solid var(--ol);background:var(--sf);color:var(--tx);border-radius:12px;padding:8px 14px}
-.b.p{background:var(--pr);color:var(--on);border-color:var(--pr);font-weight:600}.b.t{background:var(--pc);border-color:transparent;color:var(--tx)}
-.b.sm{padding:6px 10px}.b:disabled{opacity:.4;cursor:default}
-.nv{text-align:left;display:flex;justify-content:space-between;gap:10px}.nv.on,.ch.on{background:var(--pc);border-color:var(--pr)}.ch{border-radius:99px;padding:6px 12px;white-space:nowrap}
-.fl{display:flex;gap:8px;overflow-x:auto}
-.bar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;background:var(--ol)}.bar i{display:block}
-.card{background:var(--sf);border:1px solid var(--ol);border-radius:16px}
-.cs{padding:12px 14px 12px 18px;cursor:pointer;border-left:6px solid var(--c);display:flex;flex-direction:column;gap:6px}
-.cs h4{margin:0;font-size:16px}.pb{display:inline-flex;align-items:flex-end;gap:2px;margin-right:6px}.pb u{width:3px;background:var(--ol);border-radius:1px}.pb u.on{background:var(--mu)}
-.pill{font:inherit;font-size:12px;font-weight:600;border:0;border-radius:99px;padding:5px 8px;cursor:pointer}.bug{color:var(--bad);font-size:12px}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ol);border-radius:10px;padding:9px 11px;width:100%}input.err{border-color:var(--bad)}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}label.chk{flex-direction:row;align-items:center;color:var(--tx);font-size:15px}label.chk input{width:auto}
-.lb{font-size:13px;color:var(--mu)}.st{flex-wrap:nowrap}.st input{flex:1}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#ov{position:fixed;top:0;bottom:0;left:0;right:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;z-index:9}
-.mb{position:absolute;inset:0;background:rgba(0,0,0,.5)}.md{position:relative;background:var(--bg);border-radius:20px;width:min(580px,94vw);max-height:92%;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
-.rb{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}.big{padding:16px;font-size:17px;font-weight:700;color:var(--so);border:0;border-radius:14px;cursor:pointer;font-family:inherit}
-.ex{background:var(--pc);border-radius:14px;padding:12px 14px}textarea#xt{height:220px;font:12px ui-monospace,Menlo,monospace}
-.hd{cursor:grab;touch-action:none;user-select:none;padding:0 6px;color:var(--mu);font-size:20px}.st.drag{opacity:.6}
-.th{position:relative;width:84px;height:84px}.th img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:pointer;background:var(--ol)}.th button{position:absolute;top:3px;right:3px}
-#lb{position:fixed;top:0;bottom:0;left:0;right:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:99}#lb img{max-width:96vw;max-height:96vh}
-#ts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:99;max-width:90vw}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-text-size-adjust:100%}body.lock{overflow:hidden}
+h1{font-size:26px;line-height:1.2;margin:0;letter-spacing:-.4px;overflow-wrap:anywhere}h2{font-size:20px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:20px;line-height:1.3;margin:0;overflow-wrap:anywhere}p{margin:0}small{font-size:13px}
+.w{max-width:1000px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(90px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}.nar{max-width:660px}
+.row{display:flex;gap:8px;align-items:center}.wrap{flex-wrap:wrap}.sp{flex:1}.gr{flex:1;min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c{text-align:center;padding:32px 8px;align-items:center;display:flex;flex-direction:column;gap:12px}
+.mu{color:var(--mu)}.err{color:var(--bad);font-size:14px}.mono{font-family:ui-monospace,Menlo,monospace}.pre{white-space:pre-wrap;overflow-wrap:anywhere}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.b{min-height:44px;border:1px solid var(--ol);background:var(--sf);color:var(--tx);border-radius:13px;padding:9px 14px;white-space:nowrap}.b.p{background:var(--pr);color:var(--on);border-color:var(--pr);font-weight:600}.b.t{background:var(--pc);border-color:transparent}.b.dn{color:var(--bad)}.b:disabled{opacity:.4;cursor:default}
+.b.ic{min-width:44px;padding:0;font-size:20px;line-height:1;display:inline-grid;place-items:center;flex:none}.b.sm{min-height:38px;min-width:38px;font-size:16px}.b.save{min-height:52px;margin-top:8px}.ln{border:0;background:none;color:var(--pr);padding:8px 8px 8px 0;min-height:44px;text-align:left;align-self:flex-start}
+.pj{border:0;background:none;padding:4px 0;text-align:left;flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px}
+.fl{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;padding:2px 0;scrollbar-width:none}.fl::-webkit-scrollbar{display:none}.fl>*{flex:none}
+.ch{border:1px solid var(--ol);background:var(--sf);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}.ch.on{background:var(--pc);border-color:var(--pr)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+.bar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--ol)}.bar i{display:block}
+.grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}@media(min-width:780px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.c{grid-column:1/-1}}
+.card{background:var(--sf);border:1px solid var(--ol);border-radius:16px;min-width:0}.card.hl{background:var(--pc)}.card.sel{border-color:var(--pr);box-shadow:0 0 0 1px var(--pr);background:var(--pc)}.card.drag{opacity:.75;box-shadow:0 10px 30px #0005;position:relative;z-index:2}
+.sc{display:flex;align-items:stretch}.scb,.csb{border:0;background:none;text-align:left;padding:14px 16px;flex:1;min-width:0;display:flex;gap:12px;align-items:center;width:100%}.scb>.gr,.csb>.gr{display:flex;flex-direction:column;gap:5px}.scb b,.csb b{font-size:17px;line-height:1.3;overflow-wrap:anywhere}.bd{color:var(--pr)}
+.cs{border-left:6px solid var(--c)}.csf{padding:0 12px 10px 16px}.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;overflow-wrap:anywhere}.bug{color:var(--bad)}
+.ck{flex:none;width:24px;height:24px;border:2px solid var(--mu);border-radius:7px;display:grid;place-items:center}.sel .ck{background:var(--pr);border-color:var(--pr)}.sel .ck::after{content:"";width:6px;height:12px;border:solid var(--on);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.selh{position:sticky;top:0;z-index:3;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;margin-top:calc(-8px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
+.hd{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mu);font-size:22px;display:grid;place-items:center;min-width:44px;min-height:44px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mu)}label.chk{flex-direction:row;align-items:center;gap:10px;color:var(--tx);font-size:16px;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--pr);flex:none}.lb{font-size:14px;color:var(--mu)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--sf);border:1px solid var(--ol);border-radius:12px;padding:11px 12px;width:100%;min-width:0}textarea{resize:none;overflow:hidden;display:block}select{min-height:46px}
+.pill{width:auto;min-height:38px;padding:4px 10px;font-size:14px;font-weight:600;color:var(--c);border-color:var(--c)}.tag{font-size:13px;font-weight:600;color:var(--c)}
+#steps,#bugw{display:flex;flex-direction:column;gap:10px}.st{display:flex;gap:4px;align-items:flex-start}.st b{padding:11px 4px 0 0}.st .hd{min-width:32px}.st textarea{flex:1}.bl{display:flex;gap:6px;margin-top:-4px}.bl button{border:1px solid var(--ol);background:var(--pc);border-radius:10px;min-width:48px;min-height:40px;font-weight:700}
+#shots{display:flex;flex-wrap:wrap;gap:10px}.th{position:relative;width:88px;height:88px}.th>button:first-child{border:0;padding:0;width:100%;height:100%;border-radius:12px;overflow:hidden;background:var(--ol)}.th img{width:100%;height:100%;object-fit:cover;display:block}.th .b{position:absolute;top:-8px;right:-8px;min-width:32px;min-height:32px;border-radius:50%}
+ol{margin:4px 0 0;padding-left:26px;display:flex;flex-direction:column;gap:8px}ol li{white-space:pre-wrap;overflow-wrap:anywhere}.ex{background:var(--pc);border-radius:14px;padding:12px 14px}.bugb{background:none;border:1px solid var(--bad)}
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}.mk .big:first-child{grid-column:1/-1}.big{min-height:54px;border:0;border-radius:14px;background:var(--c);color:var(--so);font-weight:700}.run{padding-bottom:0}@media(max-width:779px){.rn{flex:1 0 100%}}
+#ov{position:fixed;inset:0;display:grid;place-items:center;z-index:9;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}.mb{position:absolute;inset:0;background:#0008}.md{position:relative;background:var(--bg);border-radius:20px;width:min(520px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:12px}
+.btns{display:flex;flex-direction:column;gap:8px}.btns .b{white-space:normal;overflow-wrap:anywhere;width:100%}.b.li{text-align:left;border-color:var(--ol);background:var(--sf)}.box{border:1px solid var(--ol);border-radius:12px;padding:10px 12px;max-height:30vh;overflow:auto;font-size:14px;overflow-wrap:anywhere}
+#lb{position:fixed;inset:0;background:#000e;display:grid;place-items:center;z-index:12}#lb img{max-width:100vw;max-height:100vh;max-height:100dvh}
+#ts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 10px 10px 16px;border-radius:13px;z-index:10;width:max-content;max-width:calc(100vw - 24px);display:flex;gap:8px;align-items:center}#ts span{padding:4px 6px 4px 0}#ts button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:38px;padding:0 8px}
+:focus-visible{outline:3px solid var(--pr);outline-offset:2px}#print{display:none}
+@media print{body{background:#fff}#app,#ov,#lb,#ts{display:none!important}#print{display:block}}
 </style></head><body>
-<div id="app"></div><div id="ov" hidden></div><div id="lb" hidden></div><div id="ts" hidden></div>
-<input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx" hidden><input type="file" id="shotf" accept="image/*" multiple hidden>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<div id="app"></div><div id="ov" hidden></div><div id="lb" hidden></div><div id="ts" role="status" hidden></div><div id="print"></div>
+<input type="file" id="file" hidden><input type="file" id="shotf" accept="image/*" multiple hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" async></script>
 <script>
-const ST=["Не запущен","Пройден","Провален","Заблокирован"],SC=["var(--nr)","var(--ok)","var(--bad)","var(--blk)"],PR=["Низкий","Средний","Высокий","Критичный"];
-let D={secs:[],cases:[],next:1,sid:1},T="auto",V={sec:"all",q:"",f:-1,view:"list",run:0,ids:[]},E=null,pend=null,IM=[];
-try{const r=localStorage.getItem("tc.v1");if(r)D=Object.assign(D,JSON.parse(r));T=localStorage.getItem("tc.theme")||"auto"}catch(e){}
-const save=()=>{try{localStorage.setItem("tc.v1",JSON.stringify(D))}catch(e){}};
-const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const code=c=>"TC-"+String(c.id).padStart(3,"0"),byId=id=>D.cases.find(c=>c.id===+id),secOf=c=>(D.secs.find(s=>s.id===c.sec)||{}).name||"";
-const scoped=()=>D.cases.filter(c=>V.sec==="all"||(V.sec==="none"?c.sec==null:c.sec===V.sec));
-const bar=a=>`<div class="bar">${[1,2,3,0].map(s=>{const k=a.filter(c=>c.st===s).length;return k?`<i style="flex:${k};background:${SC[s]}"></i>`:""}).join("")}</div>`;
-const applyTheme=()=>T==="auto"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",T);
-const modal=h=>{const o=$("#ov");o.hidden=false;o.innerHTML=`<div class="mb" data-a="x"></div><div class="md">${h}</div>`},closeM=()=>{$("#ov").hidden=true;$("#ov").innerHTML=""};
-function ask(t,text,ok,fn,inp){pend=fn;modal(`<h3>${t}</h3>${text?`<p class="mu" style="margin:0">${text}</p>`:""}${inp!=null?`<input id="f_n" value="${esc(inp)}">`:""}<div class="row"><button class="b p" data-a="ok">${ok}</button><button class="b t" data-a="x">Отмена</button></div>`);const i=$("#f_n");if(i)i.focus()}
-const info=(t,h)=>modal(`<h3>${t}</h3><div>${h}</div><div class="row"><button class="b p" data-a="x">Понятно</button></div>`);
-const navItem=(id,n,k)=>`<button class="nv${V.sec===id?" on":""}" data-a="sec" data-id="${id}"><span>${esc(n)}</span><small>${k}</small></button>`;
-const card=c=>`<div class="card cs" style="--c:${SC[c.st]}" data-a="open" data-id="${c.id}"><div class="row"><span class="mu mono">${code(c)}</span>${V.sec==="all"&&secOf(c)?`<small style="color:var(--pr)">${esc(secOf(c))}</small>`:""}${c.bug?'<span class="bug">🐞 Баг</span>':""}<span class="sp"></span><span class="pb">${[0,1,2,3].map(i=>`<u class="${i<=c.pr?"on":""}" style="height:${5+i*3}px"></u>`).join("")}</span><small class="mu">${PR[c.pr]}</small></div><h4>${esc(c.title)}</h4>${c.desc?`<div class="mu">${esc(c.desc)}</div>`:""}<div class="row"><select class="pill" data-a="st" data-id="${c.id}" style="color:${SC[c.st]};background:color-mix(in srgb,${SC[c.st]} 14%,transparent)">${ST.map((s,i)=>`<option value="${i}"${c.st===i?" selected":""}>${s}</option>`).join("")}</select><span class="sp"></span>${c.steps.length?`<small class="mu">шагов: ${c.steps.length}</small>`:""}</div></div>`;
-function renderList(){const l=$("#list");if(!l)return;const a=scoped().filter(c=>(V.f<0||c.st===V.f)&&(!V.q||(c.title+code(c)+c.desc).toLowerCase().includes(V.q.toLowerCase())));l.innerHTML=a.length?a.map(card).join(""):`<p class="mu c">${scoped().length?"Ничего не найдено":"Здесь пока нет кейсов"}</p>`}
-function render(){if(V.view==="run")return renderRun();
-const a=scoped(),loose=D.cases.filter(c=>c.sec==null).length,real=typeof V.sec==="number",nm=V.sec==="all"?"Все кейсы":V.sec==="none"?"Без раздела":secOf({sec:V.sec});
-$("#app").innerHTML=`<div class="w"><div class="row"><h1>Тест-кейсы</h1><span class="sp"></span><button class="b t" data-a="theme">${{auto:"Тема: авто",light:"Светлая",dark:"Тёмная"}[T]}</button><button class="b t" data-a="imp">Импорт</button><button class="b t" data-a="exp">Экспорт</button></div>
-<div class="g"><nav class="nav">${navItem("all","Все кейсы",D.cases.length)}${D.secs.map(s=>navItem(s.id,s.name,D.cases.filter(c=>c.sec===s.id).length)).join("")}${loose&&D.secs.length?navItem("none","Без раздела",loose):""}<button class="b t" data-a="addsec">+ Раздел</button></nav>
-<main><div class="row"><h2>${esc(nm)}</h2><span class="sp"></span>${real?'<button class="b t sm" data-a="rensec">Переименовать</button><button class="b t sm" data-a="delsec">Удалить раздел</button>':""}<button class="b p" data-a="new">+ Новый кейс</button></div>
-${a.length?`<div class="mu">Пройдено ${a.filter(c=>c.st===1).length} из ${a.length}</div>${bar(a)}<div class="row"><button class="b t" data-a="run">▶ Начать прогон</button></div>
-<div class="fl"><button class="ch${V.f<0?" on":""}" data-a="flt" data-id="-1">Все ${a.length}</button>${ST.map((s,i)=>`<button class="ch${V.f===i?" on":""}" data-a="flt" data-id="${i}">${s} ${a.filter(c=>c.st===i).length}</button>`).join("")}</div>
-<input id="q" placeholder="Название или номер, например TC-007" value="${esc(V.q)}">`:""}<div id="list" style="display:flex;flex-direction:column;gap:12px"></div></main></div></div>`;renderList()}
-function steps(){$("#steps").innerHTML=E.steps.map((s,i)=>`<div class="row st"><span class="hd" title="Потяните, чтобы переместить шаг">⠿</span><b class="mu">${i+1}</b><input class="si" data-i="${i}" value="${esc(s)}" placeholder="Действие"><button class="b t sm" data-a="rm" data-id="${i}">✕</button></div>`).join("")}
-function openEd(id){const c=id?byId(id):{title:"",desc:"",pre:"",steps:[],exp:"",pr:1,st:0,sec:typeof V.sec==="number"?V.sec:null,bug:false,bugText:""};E={id:id||0,shots:[...(c.shots||[])],steps:c.steps.length?[...c.steps]:[""]};
-modal(`<h3>${id?code(c):"Новый тест-кейс"}</h3><label>Название<input id="f_t" value="${esc(c.title)}"></label>
-<label>Раздел<select id="f_s"><option value="">Без раздела</option>${D.secs.map(s=>`<option value="${s.id}"${c.sec===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
-<div class="row2"><label>Приоритет<select id="f_p">${PR.map((p,i)=>`<option value="${i}"${c.pr===i?" selected":""}>${p}</option>`).join("")}</select></label><label>Статус<select id="f_st">${ST.map((p,i)=>`<option value="${i}"${c.st===i?" selected":""}>${p}</option>`).join("")}</select></label></div>
-<label>Описание<textarea id="f_d" rows="2">${esc(c.desc)}</textarea></label><label>Предусловия<textarea id="f_pre" rows="2">${esc(c.pre)}</textarea></label>
-<div class="lb">Шаги</div><div id="steps" style="display:flex;flex-direction:column;gap:8px"></div><div><button class="b t sm" data-a="addstep">+ Добавить шаг</button></div>
-<label>Ожидаемый результат<textarea id="f_e" rows="3">${esc(c.exp)}</textarea></label>
-<label class="chk"><input type="checkbox" id="f_b"${c.bug?" checked":""}>🐞 В кейсе найден баг</label><div id="bugw"${c.bug?"":" hidden"} style="display:flex;flex-direction:column;gap:12px"><label>Что не так (фактический результат)<textarea id="f_bt" rows="3">${esc(c.bugText)}</textarea></label><div class="lb">Скриншоты (до 10; можно вставить из буфера обмена: Ctrl+V)</div><div id="shots" class="row"></div><div><button class="b p" data-a="tg">Отправить в Telegram</button></div></div>
-<div class="row"><button class="b p" data-a="saveed">Сохранить</button>${id?'<button class="b t" data-a="dup">Копия</button><button class="b t" data-a="deled">Удалить</button>':""}<span class="sp"></span><button class="b t" data-a="x">Отмена</button></div>`);steps();shotsDraw()}
-function readForm(){const t=$("#f_t").value.trim();if(!t){$("#f_t").classList.add("err");$("#f_t").focus();return null}
-return{title:t,desc:$("#f_d").value.trim(),pre:$("#f_pre").value.trim(),steps:E.steps.map(s=>s.trim()).filter(Boolean),exp:$("#f_e").value.trim(),pr:+$("#f_p").value,st:+$("#f_st").value,sec:$("#f_s").value?+$("#f_s").value:null,bug:$("#f_b").checked,bugText:$("#f_bt").value.trim(),shots:E.shots}}
-function renderRun(){const q=V.ids.map(byId).filter(Boolean),c=q[V.run];
-if(!q.length){V.view="list";return render()}
-if(!c){const cnt=i=>q.filter(x=>x.st===i).length,un=cnt(0);$("#app").innerHTML=`<div class="w rb"><h1>Прогон завершён</h1><div class="mu">Пройдено ${cnt(1)} из ${q.length}</div>${bar(q)}${[1,2,3,0].map(i=>`<div class="row"><b style="color:${SC[i]}">●</b>${ST[i]}<span class="sp"></span><b>${cnt(i)}</b></div>`).join("")}${un?`<button class="b p" data-a="rununrun">К непройденным (${un})</button>`:""}<button class="b t" data-a="runagain">Пройти сначала</button><button class="b t" data-a="runexit">К списку</button></div>`;return}
-$("#app").innerHTML=`<div class="w rb"><div class="row"><span class="mu">Кейс ${V.run+1} из ${q.length}</span><span class="sp"></span><button class="b t sm" data-a="runexit">Выйти</button></div>${bar(q)}
-<div class="row"><span class="mu mono">${code(c)}</span><span class="sp"></span><small class="mu">${PR[c.pr]}</small></div><h2 style="font-size:22px">${esc(c.title)}</h2><div><span class="pill" style="color:${SC[c.st]};background:color-mix(in srgb,${SC[c.st]} 14%,transparent)">${ST[c.st]}</span> ${c.bug?'<span class="bug">🐞 Баг</span>':""}</div>
-${c.desc?`<div class="mu">${esc(c.desc)}</div>`:""}${c.pre?`<div><div class="lb">Предусловия</div>${esc(c.pre)}</div>`:""}
-${c.steps.length?`<div><div class="lb">Шаги</div><ol style="margin:4px 0;padding-left:22px">${c.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`:""}
-${c.exp?`<div class="ex"><div class="lb">Ожидаемый результат</div>${esc(c.exp)}</div>`:""}${c.bug&&c.bugText?`<div class="ex" style="color:var(--bad)">${esc(c.bugText)}</div>`:""}
-<button class="big" style="background:var(--ok)" data-a="mk" data-id="1">Пройден</button><div class="row2"><button class="big" style="background:var(--bad)" data-a="mk" data-id="2">Провален</button><button class="big" style="background:var(--blk)" data-a="mk" data-id="3">Заблокирован</button></div>
-<div class="row"><button class="b t" data-a="runprev"${V.run?"":" disabled"}>← Назад</button><span class="sp"></span><button class="b t" data-a="runskip">Пропустить →</button></div></div>`}
+"use strict";
+/* ---------- справочники ---------- */
+const ST=["Не запущен","Пройден","Провален","Заблокирован"],SN=["NOT_RUN","PASSED","FAILED","BLOCKED"],SC=["var(--nr)","var(--ok)","var(--bad)","var(--blk)"];
+const PR=["Низкий","Средний","Высокий","Критичный"],PN=["LOW","MEDIUM","HIGH","CRITICAL"],MAX_SHOTS=10;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plural=(n,a,b,c)=>{const x=n%10,y=n%100;return n+" "+(x===1&&y!==11?a:x>1&&x<5&&(y<12||y>14)?b:c)};
+const nCases=n=>plural(n,"кейс","кейса","кейсов"),nSecs=n=>plural(n,"раздел","раздела","разделов");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`};
+const fileBase=(s,d)=>s.replace(/[^\p{L}\p{N}]+/gu,"_").replace(/^_+|_+$/g,"")||d;
+
+/* ---------- данные ----------
+   Устроены так же, как в Android: проекты, вкладки, разделы, кейсы со сквозной нумерацией внутри проекта. */
+const KEY="tc.v2",blank=()=>({projects:[{id:1,name:"Проект 1",at:Date.now()}],blocks:[],secs:[],cases:[],next:2,cur:1,tabs:{}});
+let D=blank(),T="auto",damaged=false;
+function migrate(o){ // прежняя веб-версия: один список разделов и кейсов
+  const d=blank(),now=Date.now();let n=1;d.next=1;d.projects[0].id=d.cur=d.next++;
+  const map={};(o.secs||[]).forEach((s,i)=>{map[s.id]=d.next;d.secs.push({id:d.next++,name:s.name,order:i+1,pid:d.cur,block:null,at:now})});
+  (o.cases||[]).forEach(c=>d.cases.push({id:d.next++,title:c.title||"",desc:c.desc||"",pre:c.pre||"",steps:c.steps||[],exp:c.exp||"",pr:c.pr??1,st:c.st||0,sec:map[c.sec]??null,bug:!!c.bug,bugText:c.bugText||"",shots:c.shots||[],number:n++,pid:d.cur,at:now,up:now}));
+  return d}
+function load(){
+  try{T=localStorage.getItem("tc.theme")||"auto";const r=localStorage.getItem(KEY),old=localStorage.getItem("tc.v1");
+    if(r)D=JSON.parse(r);else if(old){D=migrate(JSON.parse(old));save()}
+  }catch(e){damaged=true;try{localStorage.setItem(KEY+".bad",localStorage.getItem(KEY)||"")}catch(x){}}
+  if(!Array.isArray(D.projects)||!D.projects.length)D=blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){return false}}
+/* Любое изменение идёт через change: если не сохранилось, всё возвращается как было */
+function change(fn,msg,draw=true){
+  const before=JSON.stringify(D);try{fn()}catch(e){D=JSON.parse(before);info("Не получилось",e.message);return false}
+  if(!save()){D=JSON.parse(before);info("Не сохранилось","В браузере закончилось место. Сохраните копию данных и удалите лишнее.");return false}
+  if(msg)snack(msg,"Отменить",()=>{D=JSON.parse(before);save();render()});else snack();
+  if(draw)render();return true}
+const project=()=>D.projects.find(p=>p.id===D.cur)||(D.cur=D.projects[0].id,D.projects[0]);
+const secs=(pid=project().id)=>D.secs.filter(s=>s.pid===pid).sort((a,b)=>a.order-b.order||a.id-b.id);
+const blocks=(pid=project().id)=>D.blocks.filter(b=>b.pid===pid).sort((a,b)=>a.order-b.order||a.id-b.id);
+const cases=(pid=project().id)=>D.cases.filter(c=>c.pid===pid).sort((a,b)=>a.number-b.number||a.id-b.id);
+const byId=id=>D.cases.find(c=>c.id===+id),secName=id=>D.secs.find(s=>s.id===id)?.name||"",code=c=>"TC-"+String(c.number).padStart(3,"0");
+const renumber=pid=>cases(pid).forEach((c,i)=>{c.number=i+1}),maxNum=pid=>cases(pid).reduce((m,c)=>Math.max(m,c.number),0);
+const tab=()=>{const t=D.tabs[project().id]??"all";return typeof t==="number"&&!blocks().some(b=>b.id===t)?"all":t};
+const inTab=(s,t=tab())=>t==="all"||(t==="none"?s.block==null:s.block===t);
+const stepsText=a=>a.map((s,i)=>(i+1)+". "+s.replace(/\n/g,"\n   ")).join("\n");
+
+/* ---------- состояние экрана и «Назад» ---------- */
+let V={scr:"home"},Q="",F=-1,SEL=null,RUN=null,E=null,scrolls={};
+const scoped=()=>cases().filter(c=>V.sec==="all"||(V.sec==="none"?c.sec==null:c.sec===V.sec));
+const visible=()=>scoped().filter(c=>(F===-1||(F==="bug"?c.bug:c.st===F))&&(!Q||(c.title+" "+code(c)+" "+c.desc).toLowerCase().includes(Q.toLowerCase())));
+const viewKey=v=>v.scr+"|"+(v.sec??"");
+function nav(v){scrolls[viewKey(V)]=scrollY;V=v;SEL=null;history.pushState(v,"");render();scrollTo(0,0)}
+const back=()=>history.back();
+addEventListener("popstate",e=>{
+  if(E&&dirty()){history.pushState(V,"");return leaveEditor()}
+  E=null;SEL=null;closeM();V=e.state||{scr:"home"};if(V.scr==="run"&&!RUN||V.scr==="edit")V={scr:"home"};
+  if(typeof V.sec==="number"&&!D.secs.some(s=>s.id===V.sec))V={scr:"home"};
+  render();scrollTo(0,scrolls[viewKey(V)]||0)});
+
+/* ---------- окна и сообщения ---------- */
+let pend=[],snackT;
+function modal(title,html,btns=[["Закрыть"]]){ // btns: [надпись, действие, вид, выключена]
+  pend=btns;$("#ov").innerHTML=`<div class="mb" data-a="closeM"></div><div class="md" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${html}<div class="btns">${btns.map((b,i)=>`<button class="b ${b[2]||"t"}" data-a="btn" data-id="${i}"${b[3]?" disabled":""}>${esc(b[0])}</button>`).join("")}</div></div>`;
+  $("#ov").hidden=false;document.body.classList.add("lock")}
+function closeM(){$("#ov").hidden=true;$("#ov").innerHTML="";document.body.classList.remove("lock")}
+const info=(t,text)=>modal(t,`<p>${esc(text)}</p>`,[["Понятно"]]);
+const menu=(t,items)=>modal(t,"",[...items.filter(Boolean).map(([n,f,k,off])=>[n,f,k||"li",off]),["Отмена"]]);
+function askName(t,label,value,ok,fn){modal(t,`<label>${esc(label)}<input id="nm" value="${esc(value)}" maxlength="200" autocomplete="off"></label>`,[[ok,()=>{const v=$("#nm").value.trim();if(!v){$("#nm").focus();return false}closeM();fn(v);return false},"p"],["Отмена"]]);$("#nm").focus();$("#nm").select()}
+function snack(text,act,fn){const e=$("#ts");clearTimeout(snackT);if(!text){e.hidden=true;return}
+  e.innerHTML=`<span>${esc(text)}</span>${act?`<button>${esc(act)}</button>`:""}`;e.hidden=false;if(act)e.lastChild.onclick=()=>{e.hidden=true;fn()};snackT=setTimeout(()=>{e.hidden=true},act?9000:4500)}
+const busy=t=>modal(t,`<p class="mu">Подождите…</p>`,[]);
+
+/* ---------- экраны ---------- */
+const bar=a=>`<div class="bar" aria-hidden="true">${[1,2,3,0].map(s=>{const k=a.filter(c=>c.st===s).length;return k?`<i style="flex:${k};background:${SC[s]}"></i>`:""}).join("")}</div>`;
+const done=a=>`Пройдено ${a.filter(c=>c.st===1).length} из ${a.length}`;
+const chip=(on,a,id,t)=>`<button class="ch${on?" on":""}" aria-pressed="${on}" data-a="${a}" data-id="${id}">${t}</button>`;
+const pill=s=>`style="--c:${SC[s]}"`;
+function render(){
+  document.documentElement.toggleAttribute("data-theme",T!=="auto");if(T!=="auto")document.documentElement.dataset.theme=T;
+  if(V.scr==="edit"){if(E)editView();return}
+  $("#app").innerHTML=V.scr==="list"?listView():V.scr==="run"?runView():homeView();
+  if(V.scr==="list")drawCases()}
+function homeView(){
+  const p=project(),all=cases(),ss=secs(),bs=blocks(),t=tab(),shown=ss.filter(s=>inTab(s,t)),loose=all.filter(c=>c.sec==null),ix=bs.findIndex(b=>b.id===t);
+  const card=(id,name,list,badge)=>`<div class="card sc${id==="all"?" hl":""}${SEL?.has(id)?" sel":""}" data-sid="${id}"><button class="scb" data-a="${SEL?"tick":"sec"}" data-id="${id}">${SEL?`<i class="ck" aria-hidden="true"></i>`:""}<span class="gr">${badge?`<small class="bd">${esc(badge)}</small>`:""}<b>${esc(name)}</b><small class="mu">${list.length?`${nCases(list.length)}, пройдено ${list.filter(c=>c.st===1).length}`:"Пока пусто"}</small>${list.length?bar(list):""}</span></button>${!SEL&&typeof id==="number"&&shown.length>1?`<span class="hd" data-drag="sec" title="Потяните, чтобы переместить">⠿</span>`:""}</div>`;
+  const head=SEL?selHead(shown.map(s=>s.id),[["copySecs","В проект"],["moveSecs","Во вкладку"],["resetSecs","Сброс статусов"],["delSecs","Удалить"]])
+   :`<header class="row"><button class="pj" data-a="projects"><h1>${esc(p.name)}</h1><span aria-hidden="true">▾</span><span class="vh">Сменить проект</span></button><button class="b t ic" data-a="more" aria-label="Меню">⋯</button></header>
+  ${all.length?`<p class="mu">${done(all)}</p>${bar(all)}`:""}<div class="row wrap"><button class="b p" data-a="newSec">+ Раздел</button><button class="b" data-a="newCase">+ Кейс</button>${all.length||ss.length?"":`<button class="b t" data-a="import">Импорт</button>`}<span class="sp"></span>${ss.length?`<button class="b t" data-a="select">Выбрать</button>`:""}</div>`;
+  const tabs=ss.length||bs.length?`<div class="row"><div class="fl">${chip(t==="all","tab","all","Все")}${bs.map(b=>chip(t===b.id,"tab",b.id,esc(b.name))).join("")}${bs.length&&(ss.some(s=>s.block==null)||t==="none")?chip(t==="none","tab","none","Без вкладки"):""}</div>${ix>=0?`<button class="b t ic" data-a="tabMenu" aria-label="Действия с вкладкой">⋯</button>`:""}<button class="b t ic" data-a="newTab" aria-label="Новая вкладка">+</button></div>`:"";
+  const body=!all.length&&!ss.length?`<div class="c"><h2>Пока ничего нет</h2><p class="mu">Создайте раздел, загрузите кейсы из файла или перенесите всё из приложения для Android.</p><button class="b" data-a="restoreHelp">Перенести с Android</button></div>`
+   :`<div class="grid" id="secs">${!SEL&&t==="all"?card("all","Все кейсы",all):""}${shown.map(s=>card(s.id,s.name,all.filter(c=>c.sec===s.id),t==="all"?bs.find(b=>b.id===s.block)?.name:"")).join("")}${!SEL&&t==="all"&&loose.length&&ss.length?card("none","Без раздела",loose):""}</div>${!shown.length&&t!=="all"?`<p class="mu c">Во вкладке пока нет разделов. Нажмите «+ Раздел» или перенесите готовые через «Выбрать».</p>`:""}`;
+  return`<div class="w">${head}${tabs}${body}</div>`}
+const selHead=(ids,acts)=>{const all=ids.length&&ids.every(i=>SEL.has(i));return`<header class="selh"><div class="row"><button class="b t ic" data-a="unselect" aria-label="Отменить выбор">✕</button><h2 class="gr">Выбрано: ${SEL.size}</h2><button class="b t" data-a="tickAll">${all?"Снять все":"Выбрать все"}</button></div><div class="fl">${acts.map(([a,n])=>`<button class="b${/^del/.test(a)?" dn":""}" data-a="${a}"${SEL.size?"":" disabled"}>${n}</button>`).join("")}</div></header>`};
+const secTitle=()=>V.sec==="all"?"Все кейсы":V.sec==="none"?"Без раздела":secName(V.sec);
+function listView(){
+  const a=scoped(),un=a.filter(c=>c.st===0).length,bugs=a.filter(c=>c.bug).length;
+  const head=SEL?selHead(visible().map(c=>c.id),[["moveCases","Переместить"],["stCases","Статус"],["bugCases","Баг"],["pdfSel","Отчёт"],["delCases","Удалить"]])
+   :`<button class="ln" data-a="back">‹ Разделы</button><header class="row"><h1 class="gr">${esc(secTitle())}</h1>${a.length?`<button class="b t ic" data-a="share" aria-label="Выгрузить">⇪</button>`:""}<button class="b t ic" data-a="listMenu" aria-label="Действия">⋯</button></header>
+  ${a.length?`<p class="mu">${done(a)}</p>${bar(a)}`:""}<div class="row wrap">${a.length?`<button class="b p rn" data-a="runAsk">▶ ${un&&un<a.length?`Продолжить прогон (${un})`:"Начать прогон"}</button>`:""}<button class="b${a.length?"":" p"}" data-a="newCase">+ Новый кейс</button>${a.length?`<button class="b t" data-a="select">Выбрать</button>`:""}</div>`;
+  return`<div class="w">${head}${a.length?`<div class="fl">${chip(F===-1,"flt",-1,"Все "+a.length)}${ST.map((s,i)=>chip(F===i,"flt",i,`<i class="dot" ${pill(i)}></i>${s} ${a.filter(c=>c.st===i).length}`)).join("")}${bugs||F==="bug"?chip(F==="bug","flt","bug","🐞 С багом "+bugs):""}</div><input id="q" type="search" placeholder="Название или номер, например TC-007" value="${esc(Q)}" aria-label="Поиск">`:""}<div class="grid" id="list"></div></div>`}
+function drawCases(){
+  const l=$("#list");if(!l)return;const a=visible();
+  l.innerHTML=a.length?a.map(c=>`<div class="card cs${SEL?.has(c.id)?" sel":""}" ${pill(c.st)}><button class="csb" data-a="${SEL?"tick":"open"}" data-id="${c.id}">${SEL?`<i class="ck" aria-hidden="true"></i>`:""}<span class="gr"><span class="row wrap"><small class="mono mu">${code(c)}</small>${V.sec==="all"&&c.sec!=null?`<small class="bd">${esc(secName(c.sec))}</small>`:""}${c.bug?`<small class="bug">🐞 Баг</small>`:""}<span class="sp"></span><small class="mu">${PR[c.pr]}</small></span><b>${esc(c.title)}</b>${c.desc?`<small class="mu cl">${esc(c.desc)}</small>`:""}</span></button>${SEL?"":`<div class="row csf"><select class="pill" data-st="${c.id}" aria-label="Статус ${code(c)}">${ST.map((s,i)=>`<option value="${i}"${c.st===i?" selected":""}>${s}</option>`).join("")}</select><span class="sp"></span>${c.steps.length?`<small class="mu">${plural(c.steps.length,"шаг","шага","шагов")}</small>`:""}<button class="b t ic sm" data-a="caseMenu" data-id="${c.id}" aria-label="Действия с ${code(c)}">⋯</button></div>`}</div>`).join("")
+   :scoped().length?`<p class="mu c">Ничего не найдено. Измените запрос или фильтр.</p>`:`<p class="mu c">Здесь пока нет тест-кейсов.</p>`}
+function runView(){
+  const q=RUN.ids.map(byId).filter(Boolean),c=q[RUN.i];
+  if(!q.length)return`<div class="w nar c"><h2>Здесь нет кейсов для прогона</h2><button class="b p" data-a="back">Вернуться</button></div>`;
+  const n=i=>q.filter(x=>x.st===i).length;
+  if(!c)return`<div class="w nar"><h1>Прогон завершён</h1><p class="mu">${done(q)}</p>${bar(q)}${[1,2,3,0].map(i=>`<div class="row"><i class="dot" ${pill(i)}></i><span class="gr">${ST[i]}</span><b>${n(i)}</b></div>`).join("")}${n(0)?`<button class="b p" data-a="runUnrun">К непройденным (${n(0)})</button>`:""}${n(2)?`<button class="b${n(0)?"":" p"}" data-a="runFailed">Перепройти проваленные (${n(2)})</button>`:""}<button class="b" data-a="runAgain">Пройти сначала</button><button class="b t" data-a="back">К списку</button></div>`;
+  const blk=(t,b)=>b?`<div><small class="mu">${t}</small><p class="pre">${esc(b)}</p></div>`:"";
+  return`<div class="w nar run"><div class="row"><button class="ln" data-a="back">‹ Выйти</button><span class="sp"></span><small class="mu">Кейс ${RUN.i+1} из ${q.length}</small><button class="b t sm" data-a="open" data-id="${c.id}">Изменить</button></div>${bar(q)}
+<div class="row"><small class="mono mu">${code(c)}</small><span class="tag" ${pill(c.st)}>${ST[c.st]}</span>${c.bug?`<small class="bug">🐞 Баг</small>`:""}<span class="sp"></span><small class="mu">${PR[c.pr]}</small></div><h2>${esc(c.title)}</h2>
+${c.desc?`<p class="mu pre">${esc(c.desc)}</p>`:""}${blk("Предусловия",c.pre)}${c.steps.length?`<div><small class="mu">Шаги</small><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`:""}${c.exp?`<div class="ex">${blk("Ожидаемый результат",c.exp)}</div>`:""}${c.bug&&c.bugText?`<div class="ex bugb">${blk("Что не так",c.bugText)}</div>`:""}
+<div class="mk"><button class="big" style="--c:${SC[1]}" data-a="mark" data-id="1">Пройден</button><button class="big" style="--c:${SC[2]}" data-a="mark" data-id="2">Провален</button><button class="big" style="--c:${SC[3]}" data-a="mark" data-id="3">Заблокирован</button><button class="b t" data-a="runPrev"${RUN.i?"":" disabled"}>‹ Назад</button><button class="b t" data-a="runSkip">Пропустить ›</button></div></div>`}
+
+/* ---------- редактор ---------- */
+const formOf=c=>({title:c.title,sec:c.sec,pr:c.pr,st:c.st,steps:[...c.steps],exp:c.exp,pre:c.pre,desc:c.desc,bug:c.bug,bugText:c.bugText,shots:[...c.shots]});
+const clean=f=>({...f,title:f.title.trim(),steps:f.steps.map(s=>s.trim()).filter(Boolean),exp:f.exp.trim(),pre:f.pre.trim(),desc:f.desc.trim(),bugText:f.bugText.trim()});
+const dirty=()=>JSON.stringify(clean(E.f))!==E.orig;
+function openEditor(id){
+  const c=id?byId(id):{title:"",sec:typeof V.sec==="number"?V.sec:null,pr:1,st:0,steps:[],exp:"",pre:"",desc:"",bug:false,bugText:"",shots:[]};if(!c)return;
+  E={id:id||0,f:formOf(c)};E.orig=JSON.stringify(clean(E.f));if(!E.f.steps.length)E.f.steps=[""];nav({scr:"edit"})}
+const area=(k,l,v,r=2)=>`<label>${l}<textarea data-f="${k}" rows="${r}">${esc(v)}</textarea></label>`;
+function editView(){const f=E.f;
+  $("#app").innerHTML=`<div class="w nar"><div class="row"><button class="ln" data-a="back">‹ Назад</button><span class="sp"></span>${E.id?`<button class="b t ic" data-a="edMenu" aria-label="Действия">⋯</button>`:""}</div><h1>${E.id?code(byId(E.id)||{number:0}):"Новый тест-кейс"}</h1>
+<label>Название<textarea data-f="title" class="one" rows="1">${esc(f.title)}</textarea></label><p class="err" id="noT" hidden>Введите название кейса</p>
+<label>Раздел<select data-f="sec"><option value="">Без раздела</option>${secs().map(s=>`<option value="${s.id}"${f.sec===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
+<div class="two"><label>Приоритет<select data-f="pr">${PR.map((p,i)=>`<option value="${i}"${f.pr===i?" selected":""}>${p}</option>`).join("")}</select></label><label>Статус<select data-f="st">${ST.map((p,i)=>`<option value="${i}"${f.st===i?" selected":""}>${p}</option>`).join("")}</select></label></div>
+<div class="lb">Шаги</div><div id="steps"></div><button class="b t" data-a="addStep">+ Добавить шаг</button>
+${area("exp","Ожидаемый результат",f.exp)}${area("pre","Предусловия",f.pre)}${area("desc","Описание",f.desc)}
+<label class="chk"><input type="checkbox" data-f="bug"${f.bug?" checked":""}>🐞 В кейсе найден баг</label><div id="bugw"${f.bug?"":" hidden"}>${area("bugText","Что не так (фактический результат)",f.bugText,3)}<div class="lb">Скриншоты (до ${MAX_SHOTS})</div><div id="shots"></div><button class="b" data-a="tg">Отправить баг</button></div>
+<button class="b p save" data-a="saveCase">${E.id?"Сохранить изменения":"Создать кейс"}</button></div>`;
+  drawSteps();drawShots();document.querySelectorAll("textarea").forEach(grow)}
+const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};
+function drawSteps(){const h=$("#steps");h.innerHTML=E.f.steps.map((s,i)=>`<div class="st"><span class="hd" data-drag="step" title="Потяните, чтобы переместить шаг">⠿</span><b class="mu">${i+1}</b><textarea data-step="${i}" rows="1" placeholder="Действие" aria-label="Шаг ${i+1}">${esc(s)}</textarea><button class="b t ic sm" data-a="rmStep" data-id="${i}" aria-label="Удалить шаг ${i+1}">✕</button></div>`).join("");h.querySelectorAll("textarea").forEach(grow)}
+let urls=[];
+function drawShots(){const h=$("#shots");if(!h)return;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  h.innerHTML=E.f.shots.map(id=>`<div class="th"><button data-a="view" data-id="${esc(id)}" aria-label="Открыть скриншот"><img alt="Скриншот" data-img="${esc(id)}"></button><button class="b ic sm" data-a="rmShot" data-id="${esc(id)}" aria-label="Убрать скриншот">✕</button></div>`).join("")+(E.f.shots.length<MAX_SHOTS?`<button class="b t" data-a="addShot">+ Скриншот</button>`:"");
+  h.querySelectorAll("img").forEach(i=>getImg(i.dataset.img).then(b=>{if(b){const u=URL.createObjectURL(b);urls.push(u);i.src=u}}).catch(()=>{}))}
+function leaveEditor(){modal("Сохранить изменения?","<p>В кейсе есть несохранённые правки. Если выйти сейчас, они пропадут.</p>",[["Сохранить",()=>{closeM();saveCase();return false},"p"],["Выйти без сохранения",()=>{E=null;back()},"dn"],["Продолжить редактирование"]])}
+function saveCase(){
+  const f=clean(E.f),id=E.id,now=Date.now();if(!f.title){$("#noT").hidden=false;const t=$('[data-f="title"]');t.focus();t.scrollIntoView({block:"center"});return}
+  if(change(()=>{const c=id&&byId(id);if(c)Object.assign(c,f,{up:now});else D.cases.push({id:D.next++,...f,number:maxNum(project().id)+1,pid:project().id,at:now,up:now})},"",false)){E=null;back()}}
+function copyCase(id){const c=byId(id),now=Date.now();let n;
+  change(()=>{n={...structuredClone(c),id:D.next++,title:c.title+" (копия)",st:0,number:maxNum(c.pid)+1,at:now,up:now};D.cases.push(n)});snack("Создана копия "+code(n),"Открыть",()=>openEditor(n.id))}
+function removeCases(ids,msg){const s=new Set(ids);change(()=>{D.cases=D.cases.filter(c=>!s.has(c.id));renumber(project().id)},msg)}
+
+/* ---------- списки в тексте: •, —, *, 1. (как в Android) ---------- */
+const mark=l=>(l.match(/^([•*—–-])[ \t]+/)||l.match(/^\d{1,3}\.[ \t]+/)||[""])[0].length,numOf=l=>{const m=l.match(/^(\d{1,3})\.[ \t]+/);return m?+m[1]:null};
+const hasMark=(l,b)=>b==="1."?numOf(l)!=null:l.startsWith(b+" ");
+function toggleList(t,b){
+  const v=t.value,from=t.selectionStart,to=t.selectionEnd,a=from?v.lastIndexOf("\n",from-1)+1:0,last=to>from&&v[to-1]==="\n"?to-1:to,z=v.indexOf("\n",last)<0?v.length:v.indexOf("\n",last);
+  const L=v.slice(a,z).split("\n"),many=L.length>1,tg=L.filter(l=>!many||l.trim()),off=tg.length&&tg.every(l=>hasMark(l,b));
+  let n=(a?numOf(v.slice(0,a-1).split("\n").pop())||0:0)+1;
+  const R=L.map(l=>{if(many&&!l.trim())return l;const x=l.slice(mark(l));return off?x:b==="1."?`${n++}. ${x}`:`${b} ${x}`}),s=R.join("\n");
+  t.value=v.slice(0,a)+s+v.slice(z);
+  if(from!==to)t.setSelectionRange(a,a+s.length);else{const p=a+mark(R[0])+Math.max(0,from-a-mark(L[0]));t.setSelectionRange(p,p)}}
+function afterEnter(t){ // новый пункт по Enter; пустой пункт заканчивает список
+  const v=t.value,c=t.selectionStart;if(c!==t.selectionEnd||!c||v[c-1]!=="\n")return;
+  const a=c-1?v.lastIndexOf("\n",c-2)+1:0,l=v.slice(a,c-1),k=mark(l);if(!k)return;
+  if(l.length===k){t.value=v.slice(0,a)+v.slice(c);t.setSelectionRange(a,a);return}
+  const n=numOf(l),m=n!=null?`${n+1}. `:l.slice(0,k);let tail=v.slice(c);
+  if(n!=null){const R=tail.split("\n");let x=n+2;for(let i=1;i<R.length&&numOf(R[i])!=null;i++)R[i]=`${x++}. `+R[i].slice(mark(R[i]));tail=R.join("\n")}
+  t.value=v.slice(0,c)+m+tail;t.setSelectionRange(c+m.length,c+m.length)}
+
+/* ---------- скриншоты ---------- */
+const db=new Promise((ok,no)=>{try{const r=indexedDB.open("tc",1);r.onupgradeneeded=()=>r.result.createObjectStore("img");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});db.catch(()=>{});
+const tx=(m,f)=>db.then(d=>new Promise((ok,no)=>{const t=d.transaction("img",m),q=f(t.objectStore("img"));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
+const putImg=(id,b)=>tx("readwrite",s=>s.put(b,id)),getImg=id=>tx("readonly",s=>s.get(id));
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(Error("image")),"image/jpeg",.85))}
+async function addShots(fs){const e=E;let bad=0;for(const f of fs){if(e.f.shots.length>=MAX_SHOTS){snack(`Максимум ${MAX_SHOTS} скриншотов`);break}try{const id=`bug_${Date.now()}_${uid().slice(-8)}.jpg`;await putImg(id,await shrink(f));e.f.shots.push(id)}catch(x){bad++}}
+  if(bad)snack("Не удалось добавить файлов: "+bad);if(E===e)drawShots()}
+/* Скриншоты, на которые не ссылается ни один кейс, убираем при запуске */
+function cleanup(){if(damaged)return;const u=new Set(D.cases.flatMap(c=>c.shots));tx("readonly",s=>s.getAllKeys()).then(ks=>ks.filter(k=>!u.has(k)).forEach(k=>tx("readwrite",s=>s.delete(k)))).catch(()=>{})}
+
+/* ---------- ZIP: тот же формат копий и результатов, что в Android ---------- */
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
+const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^c>>>8;return(c^-1)>>>0};
+async function zip(files){const parts=[],dir=[];let pos=0;const te=new TextEncoder(),d=new Date(),time=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,date=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+  for(const[name,data]of files){const u=typeof data==="string"?te.encode(data):new Uint8Array(await data.arrayBuffer()),n=te.encode(name),c=crc(u);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(10,time,true);h.setUint16(12,date,true);h.setUint32(14,c,true);h.setUint32(18,u.length,true);h.setUint32(22,u.length,true);h.setUint16(26,n.length,true);
+    const x=new DataView(new ArrayBuffer(46));x.setUint32(0,0x02014b50,true);x.setUint16(4,20,true);x.setUint16(6,20,true);x.setUint16(8,0x800,true);x.setUint16(12,time,true);x.setUint16(14,date,true);x.setUint32(16,c,true);x.setUint32(20,u.length,true);x.setUint32(24,u.length,true);x.setUint16(28,n.length,true);x.setUint32(42,pos,true);
+    parts.push(h.buffer,n,u);dir.push(x.buffer,n);pos+=30+n.length+u.length}
+  const size=dir.reduce((s,p)=>s+p.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,pos,true);
+  return new Blob([...parts,...dir,e.buffer],{type:"application/zip"})}
+async function unzip(file){const b=await file.arrayBuffer(),v=new DataView(b),td=new TextDecoder();let e=b.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error("Файл не похож на копию или результаты приложения.");
+  const out=new Map();let p=v.getUint32(e+16,true);
+  for(let i=v.getUint16(e+10,true);i--;){if(v.getUint32(p,true)!==0x02014b50)break;const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true)+v.getUint16(p+32,true),at=v.getUint32(p+42,true),name=td.decode(new Uint8Array(b,p+46,nl));
+    out.set(name,async()=>{const s=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),raw=b.slice(s,s+size);if(!method)return raw;
+      if(!window.DecompressionStream)throw Error("Этот браузер слишком старый для таких файлов. Обновите iOS до 16.4 или новее.");
+      return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()});p+=46+nl+xl}
+  return out}
+const base=n=>n.split("/").pop(),mime=n=>({png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic"}[n.split(".").pop().toLowerCase()]||"image/jpeg");
+async function shotFiles(list){const r=[];for(const n of new Set(list.flatMap(c=>c.shots))){const b=await getImg(n).catch(()=>null);if(b)r.push(["screens/"+n,b])}return r}
+async function readJson(z,name){return JSON.parse(new TextDecoder().decode(await z.get(name)()))}
+/* Файл готовим заранее, а отправляем отдельным нажатием: iPhone открывает «Поделиться» только сразу после касания */
+function fileReady(title,blob,name,note=""){
+  const f=new File([blob],name,{type:blob.type}),can=!!navigator.canShare&&navigator.canShare({files:[f]});
+  modal(title,`<p>${esc(name)}</p>${note?`<p class="mu">${esc(note)}</p>`:""}`,[can&&["Поделиться или сохранить",()=>{navigator.share({files:[f]}).then(closeM,()=>{});return false},"p"],["Скачать",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)},can?"":"p"],["Закрыть"]].filter(Boolean))}
+const guard=(t,fn)=>async(...a)=>{try{await fn(...a)}catch(e){info(t,e.message||"Не получилось. Попробуйте ещё раз.")}};
+
+const backup=guard("Копия не создана",async()=>{busy("Готовлю копию");
+  const root={app:"testcases",format:3,exportedAt:Date.now(),projects:D.projects.map(p=>({id:p.id,name:p.name,createdAt:p.at})),blocks:D.blocks.map(b=>({id:b.id,projectId:b.pid,name:b.name,sortOrder:b.order,createdAt:b.at})),sections:D.secs.map(s=>({id:s.id,name:s.name,sortOrder:s.order,projectId:s.pid,blockId:s.block,createdAt:s.at})),
+    cases:D.cases.map(c=>({id:c.id,title:c.title,description:c.desc,preconditions:c.pre,steps:c.steps,expectedResult:c.exp,priority:PN[c.pr],status:SN[c.st],sectionId:c.sec,hasBug:c.bug,bugDescription:c.bugText,bugScreens:c.shots,createdAt:c.at,updatedAt:c.up,number:c.number,projectId:c.pid}))};
+  fileReady("Копия готова",await zip([["data.json",JSON.stringify(root)],...await shotFiles(D.cases)]),`testcases-backup-${stamp()}.zip`,"В ней все проекты, разделы, кейсы и скриншоты. Открывается и здесь, и в приложении для Android.")});
+function fromBackup(o){const now=Date.now(),num=(v,d)=>Number.isFinite(+v)?+v:d,str=v=>v==null?"":String(v);
+  const P=(o.projects||[]).map(p=>({id:num(p.id,1),name:str(p.name)||"Проект",at:num(p.createdAt,now)}));if(!P.length)P.push({id:1,name:"Проект 1",at:now});
+  const pids=new Set(P.map(p=>p.id)),pid=x=>pids.has(x)?x:P[0].id,B=(o.blocks||[]).map(b=>({id:num(b.id,0),pid:pid(b.projectId),name:str(b.name)||"Вкладка",order:num(b.sortOrder,0),at:num(b.createdAt,now)})),bp=new Map(B.map(b=>[b.id,b.pid]));
+  const S=(o.sections||[]).map(s=>{const p=pid(s.projectId??1);return{id:num(s.id,0),name:str(s.name),order:num(s.sortOrder,0),pid:p,block:s.blockId!=null&&bp.get(s.blockId)===p?s.blockId:null,at:num(s.createdAt,now)}}),sp=new Map(S.map(s=>[s.id,s.pid]));
+  const C=(o.cases||[]).map(c=>{const p=pid(c.projectId??1);return{id:num(c.id,0),title:str(c.title),desc:str(c.description),pre:str(c.preconditions),steps:(c.steps||[]).map(str),exp:str(c.expectedResult),pr:PN.includes(c.priority)?PN.indexOf(c.priority):1,st:Math.max(0,SN.indexOf(c.status)),sec:c.sectionId!=null&&sp.get(c.sectionId)===p?c.sectionId:null,bug:!!c.hasBug,bugText:str(c.bugDescription),shots:(c.bugScreens||[]).map(x=>base(str(x))).filter(Boolean),number:num(c.number,0),pid:p,at:num(c.createdAt,now),up:num(c.updatedAt,now)}});
+  for(const p of P){const l=C.filter(c=>c.pid===p.id);if(l.some(c=>c.number<=0)||new Set(l.map(c=>c.number)).size!==l.length)l.sort((a,b)=>a.id-b.id).forEach((c,i)=>{c.number=i+1})}
+  return{projects:P,blocks:B,secs:S,cases:C,next:1+[...P,...B,...S,...C].reduce((m,x)=>Math.max(m,x.id),0),cur:P[0].id,tabs:{}}}
+async function putShots(z,need){let n=0;for(const[k,get]of z)if(k.startsWith("screens/")&&need.has(base(k))){const name=base(k);await putImg(name,new Blob([await get()],{type:mime(name)}));n++}return n}
+const restore=guard("Копия не открылась",async file=>{busy("Читаю файл");const z=await unzip(file);
+  if(!z.has("data.json"))throw Error(z.has("results.json")?"Это результаты прогона, а не копия. Их открывают пунктом «Принять результаты».":"В файле нет данных приложения. Выберите файл, сохранённый кнопкой «Сохранить копию».");
+  const o=await readJson(z,"data.json");if(o.app!=="testcases")throw Error("Это не копия приложения «Тест-кейсы».");if(o.format>3)throw Error("Копия сделана более новой версией приложения.");
+  const N=fromBackup(o),shots=[...z.keys()].filter(k=>k.startsWith("screens/")).length,has=D.cases.length+D.secs.length;
+  modal("Восстановить из копии?",`<p>В копии: ${plural(N.projects.length,"проект","проекта","проектов")}, ${nSecs(N.secs.length)}, ${nCases(N.cases.length)}, скриншотов: ${shots}.</p>${has?`<p>Сейчас здесь: ${plural(D.projects.length,"проект","проекта","проектов")}, ${nSecs(D.secs.length)}, ${nCases(D.cases.length)}. <b>Всё это будет заменено содержимым копии.</b> Отменить нельзя.</p>`:""}`,
+    [[has?"Заменить данные":"Восстановить",()=>{guard("Не восстановлено",async()=>{busy("Восстанавливаю");await putShots(z,new Set(N.cases.flatMap(c=>c.shots)));closeM();if(change(()=>{D=N}))snack("Копия восстановлена")})();return false},has?"dn":"p"],["Отмена"]])});
+
+/* ---------- обмен результатами ---------- */
+const sendResults=guard("Файл не создан",async()=>{const l=cases(),p=project();busy("Готовлю результаты");
+  const root={app:"testcases-results",format:1,project:p.name,exportedAt:Date.now(),cases:l.map(c=>({section:secName(c.sec),title:c.title,number:c.number,status:SN[c.st],hasBug:c.bug,bugDescription:c.bugText,bugScreens:c.shots}))};
+  fileReady("Результаты готовы",await zip([["results.json",JSON.stringify(root)],...await shotFiles(l)]),`results_${fileBase(p.name,"project")}_${stamp()}.zip`,"На другом устройстве откройте файл пунктом «Принять результаты».")});
+const takeResults=guard("Результаты не открылись",async file=>{busy("Читаю файл");const z=await unzip(file);
+  if(!z.has("results.json"))throw Error(z.has("data.json")?"Это копия данных, а не результаты. Её открывают пунктом «Восстановить из копии».":"В файле нет результатов.");
+  const o=await readJson(z,"results.json");if(o.app!=="testcases-results"||o.format>1)throw Error("Этот файл результатов не подходит.");
+  const key=(s,t)=>s.trim().toLowerCase()+"\0"+t.trim().toLowerCase(),by={},used={},inZip=new Set([...z.keys()].filter(k=>k.startsWith("screens/")).map(base)),upd=[],need=new Set();let same=0,lost=0;
+  cases().forEach(c=>(by[key(secName(c.sec),c.title)]??=[]).push(c));
+  for(const e of o.cases||[]){const st=SN.indexOf(e.status);if(st<0)continue;const k=key(e.section||"",e.title||""),i=used[k]||0,c=by[k]?.[i];if(!c){lost++;continue}used[k]=i+1;
+    const add=(e.bugScreens||[]).map(x=>base(String(x))).filter(n=>inZip.has(n)&&!c.shots.includes(n)),bt=e.bugDescription||"";
+    if(c.st===st&&c.bug===!!e.hasBug&&c.bugText===bt&&!add.length){same++;continue}add.forEach(n=>need.add(n));upd.push([c.id,{st,bug:!!e.hasBug,bugText:bt,shots:[...c.shots,...add]}])}
+  const n=upd.length;modal("Принять результаты?",`<p>Файл: проект «${esc(o.project)}». Применится к проекту «${esc(project().name)}».</p><p>Изменится: ${nCases(n)}${n?` (${ST.map((s,i)=>[s,upd.filter(u=>u[1].st===i).length]).filter(x=>x[1]).map(x=>x[0].toLowerCase()+": "+x[1]).join(", ")})`:""}. Без изменений: ${same}.${lost?` Не найдено в этом проекте: ${lost}.`:""}</p><p class="mu">Меняются только статусы и баги.</p>`,
+    [["Применить",()=>{guard("Не применено",async()=>{busy("Применяю");await putShots(z,need);closeM();change(()=>upd.forEach(([id,x])=>Object.assign(byId(id),x,{up:Date.now()})),"Обновлено: "+nCases(n))})();return false},"p",!n],["Отмена"]])});
+
+/* ---------- таблицы, отчёт, текст ---------- */
+const table=l=>[["Раздел","Название","Описание","Предусловия","Шаги","Ожидаемый результат","Приоритет","Статус","Баг","Описание бага"],...l.map(c=>[secName(c.sec),c.title,c.desc,c.pre,stepsText(c.steps),c.exp,PR[c.pr],ST[c.st],c.bug?"Да":"",c.bugText])];
+function excel(l,name){if(!window.XLSX)return info("Excel","Библиотека Excel не загрузилась. Проверьте интернет или выгрузите CSV.");const ws=XLSX.utils.aoa_to_sheet(table(l)),wb=XLSX.utils.book_new();ws["!cols"]=[16,36,34,30,50,42,12,15,8,40].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,"Кейсы");
+  fileReady("Файл Excel готов",new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name+".xlsx")}
+function csvOut(l,name){const q=s=>/[;,\n\r"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;fileReady("Файл CSV готов",new Blob(["\uFEFF"+table(l).map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}),name+".csv")}
+const report=guard("Отчёт не создан",async(l,title)=>{busy("Готовлю отчёт");
+  const pics={};for(const n of new Set(l.flatMap(c=>c.bug?c.shots:[]))){const b=await getImg(n).catch(()=>null);if(b)pics[n]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}
+  const blk=(t,b,k="")=>b?`<h4${k}>${t}</h4><p>${esc(b)}</p>`:"";
+  const css="#rep{font:10pt/1.4 system-ui,-apple-system,sans-serif;color:#1c1b1f;background:#fff}#rep h1{font-size:18pt;margin:0}#rep h2{font-size:12.5pt;color:#3648c9;margin:0 0 2pt;break-after:avoid}#rep h4{font-size:9.5pt;margin:6pt 0 1pt;break-after:avoid}#rep h4.g{color:#c62828}#rep p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#rep small{color:#6b6f7b}#rep article{border-top:1px solid #dadee9;padding:10pt 0;margin-top:10pt}#rep img{max-height:300pt;max-width:100%;border:1px solid #dadee9;margin:4pt 6pt 0 0;break-inside:avoid}#rep ol{margin:0;padding-left:18pt;white-space:pre-wrap}";
+  const html=`<div id="rep"><h1>Отчёт по багам</h1><small>${esc(title)} · ${new Date().toLocaleString("ru",{dateStyle:"short",timeStyle:"short"})} · кейсов: ${l.length}, с багом: ${l.filter(c=>c.bug).length}</small>${l.map(c=>`<article><h2>${code(c)} ${esc(c.title)}</h2><small>${[c.sec!=null&&"Раздел: "+esc(secName(c.sec)),"Приоритет: "+PR[c.pr],"Статус: "+ST[c.st]].filter(Boolean).join(" · ")}</small>${blk("Описание",c.desc)}${blk("Предусловия",c.pre)}${c.steps.length?`<h4>Шаги</h4><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}${blk("Ожидаемый результат",c.exp)}${c.bug?blk("Фактический результат (баг)",c.bugText||"—",' class="g"')+c.shots.map(n=>pics[n]?`<img src="${pics[n]}" alt="">`:"").join(""):""}</article>`).join("")}</div>`;
+  const name=`bugs_${fileBase(title,"cases")}_${stamp()}`;
+  modal("Отчёт готов",`<p>${nCases(l.length)}, скриншотов: ${Object.keys(pics).length}.</p><p class="mu">PDF: откроется печать, там выберите «Поделиться» или «Сохранить как PDF». Если печать не открылась, отправьте отчёт файлом: он читается в любом браузере.</p>`,
+    [["PDF через печать",()=>{$("#print").innerHTML=`<style>${css}</style>${html}`;closeM();const old=document.title;document.title=name;Promise.all([...$("#print").querySelectorAll("img")].map(i=>i.decode().catch(()=>{}))).then(()=>{print();document.title=old});return false},"p"],["Отправить файлом",()=>{fileReady("Отчёт готов",new Blob([`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Отчёт по багам</title><style>body{max-width:800px;margin:0 auto;padding:16px;background:#fff}${css}</style>${html}</html>`],{type:"text/html"}),name+".html");return false}],["Закрыть"]])});
+function caseText(c,bug){const L=[bug?`🐞 Баг: ${c.number?code(c)+" — ":""}${c.title}`:`${code(c)} — ${c.title}`,[c.sec!=null&&"Раздел: "+secName(c.sec),"Приоритет: "+PR[c.pr],!bug&&"Статус: "+ST[c.st]].filter(Boolean).join(" · ")],b=(t,x)=>{if(x.trim())L.push("",t+":",x.trim())};
+  if(bug)b("Что не так",c.bugText);else b("Описание",c.desc);b("Предусловия",c.pre);b(bug?"Шаги воспроизведения":"Шаги",stepsText(c.steps));b("Ожидаемый результат",c.exp);const t=L.join("\n");return bug&&t.length>4000?t.slice(0,3990).trimEnd()+"…":t}
+const copyText=t=>navigator.clipboard?navigator.clipboard.writeText(t).then(()=>snack("Текст скопирован"),()=>snack("Не удалось скопировать")):snack("Не удалось скопировать");
+const shareText=t=>navigator.share?navigator.share({text:t}).catch(e=>{if(e.name!=="AbortError")copyText(t)}):copyText(t);
+const sendBug=guard("Баг не отправлен",async c=>{const text=caseText(c,true),files=[];for(const[i,n]of c.shots.entries()){const b=await getImg(n).catch(()=>null);if(b)files.push(new File([b],`screen${i+1}.${(n.split(".").pop()||"jpg")}`,{type:b.type||mime(n)}))}
+  const full={text,files},can=files.length&&navigator.canShare?.(full);
+  modal("Отправить баг",`<p class="pre box">${esc(text)}</p>${files.length?`<p class="mu">Скриншотов: ${files.length}${can?"":". Этот браузер не умеет прикладывать картинки, добавьте их вручную"}.</p>`:""}`,
+    [navigator.share&&["Поделиться"+(can?" со скриншотами":""),()=>{navigator.share(can?full:{text}).then(closeM,()=>{});return false},"p"],["Открыть Telegram",()=>{open("https://t.me/share/url?url=%20&text="+encodeURIComponent(text),"_blank")},navigator.share?"":"p"],["Скопировать текст",()=>copyText(text)],["Закрыть"]].filter(Boolean))});
+
+/* ---------- импорт ---------- */
 const AL={sec:["раздел","section","suite","набор","группа","модуль"],title:["название","title","name","заголовок","кейс","тест-кейс","наименование","summary"],desc:["описание","description"],pre:["предусловия","предусловие","preconditions","precondition"],steps:["шаги","шаг","steps","step","действия"],exp:["ожидаемый результат","ожидаемый","expected","expected result","результат"],pr:["приоритет","priority"],st:["статус","status"],bug:["баг","bug","есть баг"],bugt:["описание бага","что не так","bug description"]};
-const PM={"низкий":0,low:0,1:0,"средний":1,medium:1,normal:1,2:1,"высокий":2,high:2,3:2,"критичный":3,"критический":3,critical:3,blocker:3,4:3},SM={"не запущен":0,"not run":0,new:0,"новый":0,"пройден":1,passed:1,pass:1,ok:1,"провален":2,failed:2,fail:2,"не пройден":2,"заблокирован":3,blocked:3};
+const PM={"низкий":0,low:0,1:0,minor:0,trivial:0,"средний":1,medium:1,normal:1,2:1,major:1,"высокий":2,high:2,3:2,"критичный":3,"критический":3,critical:3,blocker:3,4:3,"блокирующий":3};
+const SM={"не запущен":0,"не запущено":0,"not run":0,notrun:0,new:0,"новый":0,pending:0,"ожидает":0,"пройден":1,"пройдено":1,passed:1,pass:1,ok:1,"успешно":1,"провален":2,"провалено":2,failed:2,fail:2,"не пройден":2,"заблокирован":3,"заблокировано":3,blocked:3};
 const nz=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/[\s_]+/g," ").trim().replace(/[*:]+$/,"").trim();
 function csv(t,d){const r=[];let row=[],c="",q=0;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=0}else c+=h}else if(h==='"')q=1;else if(h===d){row.push(c);c=""}else if(h==="\n"){row.push(c);r.push(row);row=[];c=""}else c+=h}if(c||row.length){row.push(c);r.push(row)}return r}
 async function readRows(f){const b=await f.arrayBuffer(),u=new Uint8Array(b);
-if(u[0]===0x50&&u[1]===0x4B){if(!window.XLSX)throw new Error("библиотека Excel не загрузилась, сохраните файл как CSV");const wb=XLSX.read(b,{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""})}
-let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){t=new TextDecoder("windows-1251").decode(b)}
-t=t.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");const f1=t.split("\n")[0];return csv(t,[";","\t",","].map(c=>[c,f1.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0])}
-function parseRows(rows){const hi=rows.findIndex(r=>r.some(x=>AL.title.includes(nz(x))));if(hi<0)return{err:"Не найден столбец «Название». В первой строке нужны заголовки столбцов."};
-const col={};rows[hi].forEach((x,i)=>{const k=Object.keys(AL).find(k=>AL[k].includes(nz(x)));if(k&&!(k in col))col[k]=i});const out=[],warn=[];
-for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(r.every(x=>!String(x).trim()))continue;const g=k=>k in col?String(r[col[k]]==null?"":r[col[k]]).trim():"",t=g("title"),n=i+1;
-if(!t){warn.push("Строка "+n+" пропущена: нет названия");continue}let p=1,s=0;
-if(g("pr")){const v=PM[nz(g("pr"))];if(v===undefined)warn.push("Строка "+n+": приоритет «"+g("pr")+"» не распознан");else p=v}
-if(g("st")){const v=SM[nz(g("st"))];if(v===undefined)warn.push("Строка "+n+": статус «"+g("st")+"» не распознан");else s=v}
-out.push({sec:g("sec"),title:t,desc:g("desc"),pre:g("pre"),steps:g("steps").split(/\n|\|/).map(x=>x.replace(/^\s*(\d+[.)]|[-•*])\s+/,"").trim()).filter(Boolean),exp:g("exp"),pr:p,st:s,bugText:g("bugt"),bug:!!g("bugt")||/^(да|yes|true|1|x|\+|есть)$/i.test(g("bug"))})}
-return out.length?{out,warn}:{err:"В файле не нашлось ни одного кейса с названием."}}
-const A={x:closeM,theme(){T={auto:"light",light:"dark",dark:"auto"}[T];try{localStorage.setItem("tc.theme",T)}catch(e){}applyTheme();render()},
-sec(id){V.sec=id==="all"||id==="none"?id:+id;V.f=-1;V.q="";render()},flt(id){V.f=+id;render()},open:id=>openEd(+id),new:()=>openEd(0),
-ok(){const i=$("#f_n"),v=i?i.value.trim():null,f=pend;if(i&&!v)return;closeM();if(f)f(v)},
-addsec:()=>ask("Новый раздел","","Создать",n=>{const s={id:D.sid++,name:n};D.secs.push(s);V.sec=s.id;save();render()},""),
-rensec:()=>ask("Переименовать раздел","","Сохранить",n=>{D.secs.find(s=>s.id===V.sec).name=n;save();render()},secOf({sec:V.sec})),
-delsec:()=>ask("Удалить раздел?","Кейсы из него не удаляются, они останутся без раздела.","Удалить",()=>{D.cases.forEach(c=>{if(c.sec===V.sec)c.sec=null});D.secs=D.secs.filter(s=>s.id!==V.sec);V.sec="all";save();render()}),
-addstep(){E.steps.push("");steps()},up(i){i=+i;[E.steps[i-1],E.steps[i]]=[E.steps[i],E.steps[i-1]];steps()},dn(i){i=+i;[E.steps[i+1],E.steps[i]]=[E.steps[i],E.steps[i+1]];steps()},rm(i){E.steps.splice(+i,1);if(!E.steps.length)E.steps=[""];steps()},
-saveed(){const o=readForm();if(!o)return;if(E.id)Object.assign(byId(E.id),o);else D.cases.push(Object.assign({id:D.next++},o));save();closeM();render()},
-dup(){const o=readForm();if(!o)return;o.title+=" (копия)";o.st=0;D.cases.push(Object.assign({id:D.next++},o));save();closeM();render()},
-deled(){const id=E.id;ask("Удалить тест-кейс?","«"+esc(byId(id).title)+"» будет удалён без возможности восстановления.","Удалить",()=>{D.cases=D.cases.filter(c=>c.id!==id);save();render()})},
-imp:()=>$("#file").click(),
-doimp(){IM.forEach(o=>{let sid=null;if(o.sec){let s=D.secs.find(s=>s.name.toLowerCase()===o.sec.toLowerCase());if(!s){s={id:D.sid++,name:o.sec};D.secs.push(s)}sid=s.id}D.cases.push({id:D.next++,title:o.title,desc:o.desc,pre:o.pre,steps:o.steps,exp:o.exp,pr:o.pr,st:o.st,sec:sid,bug:o.bug,bugText:o.bugText})});save();closeM();V.sec="all";render()},
-exp(){const q=s=>/[\t\n"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s,rows=[["Раздел","Название","Описание","Предусловия","Шаги","Ожидаемый результат","Приоритет","Статус"]].concat(D.cases.map(c=>[secOf(c),c.title,c.desc,c.pre,c.steps.map((s,i)=>(i+1)+". "+s).join("\n"),c.exp,PR[c.pr],ST[c.st]]));
-modal(`<h3>Экспорт</h3><p class="mu" style="margin:0">Нажмите «Скопировать» и вставьте в Excel или Google Таблицы (Ctrl+V). Тот же формат понимает импорт и приложение для Android.</p><textarea id="xt" readonly>${esc(rows.map(r=>r.map(q).join("\t")).join("\n"))}</textarea><div class="row"><button class="b p" data-a="copy">Скопировать</button><button class="b t" data-a="x">Закрыть</button></div>`)},
-copy(_,el){const t=$("#xt");t.select();const ok=()=>el.textContent="Скопировано ✓";(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(ok,()=>{try{document.execCommand("copy");ok()}catch(e){}})},
-run(){const a=scoped();V.ids=a.map(c=>c.id);const i=a.findIndex(c=>c.st===0);V.run=i<0?0:i;V.view="run";render()},
-mk(s){byId(V.ids[V.run]).st=+s;save();V.run++;render()},runprev(){V.run=Math.max(0,V.run-1);render()},runskip(){V.run++;render()},
-runagain(){V.run=0;render()},rununrun(){V.run=Math.max(0,V.ids.findIndex(id=>byId(id).st===0));render()},runexit(){V.view="list";render()}};
-document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el&&A[el.dataset.a])A[el.dataset.a](el.dataset.id,el)});
-document.addEventListener("change",e=>{const el=e.target;if(el.dataset.a==="st"){byId(el.dataset.id).st=+el.value;save();render()}else if(el.id==="f_b")$("#bugw").hidden=!el.checked});
-document.addEventListener("input",e=>{const el=e.target;if(el.id==="q"){V.q=el.value;renderList()}else if(el.classList.contains("si"))E.steps[+el.dataset.i]=el.value;else if(el.id==="f_t")el.classList.remove("err")});
-$("#file").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let r;try{r=parseRows(await readRows(f))}catch(x){return info("Импорт","Не удалось прочитать файл: "+esc(x.message))}
-if(r.err)return info("Импорт",esc(r.err));IM=r.out;const w=r.warn;modal(`<h3>Найдено кейсов: ${r.out.length}</h3>${w.length?`<div class="mu">${w.slice(0,5).map(esc).join("<br>")}${w.length>5?"<br>и ещё "+(w.length-5):""}</div>`:""}<div class="row"><button class="b p" data-a="doimp">Импортировать</button><button class="b t" data-a="x">Отмена</button></div>`)});
-const toast=t=>{const e=$("#ts");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,7000)};
-const db=new Promise((ok,no)=>{try{const r=indexedDB.open("tc",1);r.onupgradeneeded=()=>r.result.createObjectStore("img");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
-const tx=(m,f)=>db.then(d=>new Promise((ok,no)=>{const t=d.transaction("img",m),q=f(t.objectStore("img"));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)}));
-const putImg=async b=>{const id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await tx("readwrite",s=>s.put(b,id));return id},getImg=id=>tx("readonly",s=>s.get(id)),delImg=id=>tx("readwrite",s=>s.delete(id));
-async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,"image/jpeg",.85))}
-function shotsDraw(){const h=$("#shots");if(!h)return;h.innerHTML=E.shots.map(id=>`<div class="th"><img data-id="${id}" data-a="view" alt="Скриншот"><button class="b t sm" data-a="rmshot" data-id="${id}">✕</button></div>`).join("")+(E.shots.length<10?'<button class="b t" data-a="addshot">+ Скриншот</button>':"");h.querySelectorAll("img").forEach(i=>getImg(i.dataset.id).then(b=>{if(b)i.src=URL.createObjectURL(b)}))}
-async function addShots(fs){for(const f of fs.filter(f=>f.type.startsWith("image/"))){if(E.shots.length>=10)break;try{E.shots.push(await putImg(await shrink(f)))}catch(x){toast("Не удалось сохранить скриншот")}}shotsDraw()}
-A.addshot=()=>$("#shotf").click();A.rmshot=id=>{E.shots=E.shots.filter(x=>x!==id);shotsDraw()};A.view=(_,el)=>{$("#lb").innerHTML=`<img src="${el.src}" alt="">`;$("#lb").hidden=false};
+  if(u[0]===0xD0&&u[1]===0xCF)throw Error("Это старый формат Excel (.xls) или файл с паролем. Сохраните как «Книга Excel (.xlsx)» без пароля.");
+  if(u[0]===0x50&&u[1]===0x4B){if(!window.XLSX)throw Error("Библиотека Excel не загрузилась. Проверьте интернет или сохраните файл как CSV.");const wb=XLSX.read(b,{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""})}
+  let t;if(u[0]===0xFF&&u[1]===0xFE)t=new TextDecoder("utf-16le").decode(b);else try{t=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){t=new TextDecoder("windows-1251").decode(b)}
+  t=t.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");const f1=t.split("\n")[0];return csv(t,[";","\t",","].map(c=>[c,f1.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0])}
+function parseSteps(raw){const L=raw.replace(/\r/g,"").split(/[\n|]/),num=/^\d+[.)]\s/.test(L.find(l=>l.trim())||""),out=[];for(const l of L){if(!l.trim())continue;if(num&&out.length&&/^ {3}\S/.test(l))out[out.length-1]+="\n"+l.trim();else{const s=l.replace(/^\s*(?:\d+[.)]|[-•*])\s+/,"").trim();if(s)out.push(s)}}return out}
+function parseRows(rows){const hi=rows.findIndex(r=>r.some(x=>AL.title.includes(nz(x))));if(hi<0)throw Error("Не найден столбец «Название». В первой строке нужны заголовки: Раздел, Название, Шаги, Ожидаемый результат.");
+  const col={},out=[],warn=[],unk=[];rows[hi].forEach((x,i)=>{if(!nz(x))return;const k=Object.keys(AL).find(k=>AL[k].includes(nz(x)));if(!k)unk.push(String(x).trim());else if(!(k in col))col[k]=i});if(unk.length)warn.push("Не распознаны столбцы: "+unk.join(", "));
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(r.every(x=>!String(x).trim()))continue;const g=k=>k in col?String(r[col[k]]??"").trim():"",n=i+1,title=g("title");if(!title){warn.push(`Строка ${n} пропущена: нет названия`);continue}
+    let p=1,s=0;if(g("pr")){const v=PM[nz(g("pr"))];if(v===undefined)warn.push(`Строка ${n}: приоритет «${g("pr")}» не распознан`);else p=v}if(g("st")){const v=SM[nz(g("st"))];if(v===undefined)warn.push(`Строка ${n}: статус «${g("st")}» не распознан`);else s=v}
+    out.push({sec:g("sec"),title,desc:g("desc"),pre:g("pre"),steps:parseSteps(g("steps")),exp:g("exp"),pr:p,st:s,bugText:g("bugt"),bug:!!g("bugt")||["да","yes","true","1","x","+","есть"].includes(nz(g("bug")))})}
+  if(!out.length)throw Error("В файле не нашлось ни одного кейса с названием.");return{out,warn}}
+const importFile=guard("Импорт",async file=>{busy("Читаю файл");const{out,warn}=parseRows(await readRows(file)),names=[...new Set(out.map(o=>o.sec).filter(Boolean))],loose=out.filter(o=>!o.sec).length;
+  modal(`Найдено: ${nCases(out.length)}`,`${warn.length?`<div class="ex">${warn.slice(0,5).map(esc).join("<br>")}${warn.length>5?`<br>и ещё ${warn.length-5}`:""}</div>`:""}${names.length?`<p>Разделы: ${esc(names.slice(0,8).join(", "))}${names.length>8?` и ещё ${names.length-8}`:""}. Недостающие будут созданы.</p>`:""}${loose?`<label>Куда добавить кейсы без раздела (${loose})<select id="defs"><option value="">Без раздела</option>${secs().map(s=>`<option value="${s.id}"${V.sec===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select></label>`:""}<div class="box">${out.slice(0,30).map(o=>`<div>${esc(o.title)}</div>`).join("")}${out.length>30?`<div class="mu">и ещё ${out.length-30}</div>`:""}</div>`,
+    [["Импортировать",()=>{const def=+$("#defs")?.value||null;closeM();change(()=>{const pid=project().id,by=new Map(secs().map(s=>[s.name.trim().toLowerCase(),s.id])),now=Date.now();let ord=Math.max(0,...secs().map(s=>s.order)),n=maxNum(pid);
+      for(const o of out){let sid=def;if(o.sec){const k=o.sec.toLowerCase();if(!by.has(k)){D.secs.push({id:D.next,name:o.sec,order:++ord,pid,block:null,at:now});by.set(k,D.next++)}sid=by.get(k)}D.cases.push({...o,id:D.next++,sec:sid,shots:[],number:++n,pid,at:now,up:now})}},"Импортировано: "+out.length);return false},"p"],["Отмена"]])});
+
+/* ---------- копирование разделов ---------- */
+const swap=(t,find,to)=>{const w=find.trim();return w?t.replace(new RegExp("(^|\\P{L})"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?!\\p{L})","giu"),(_,p)=>p+to.trim()):t};
+function copySections(ids,o){let r;const ok=change(()=>{const now=Date.now(),src=D.secs.filter(s=>ids.has(s.id)).sort((a,b)=>a.order-b.order);let pid=o.pid;if(!pid){pid=D.next++;D.projects.push({id:pid,name:o.name,at:now})}
+    const ch=t=>swap(t,o.find,o.to),names=new Set(secs(pid).map(s=>s.name));let ord=Math.max(0,...secs(pid).map(s=>s.order)),n=maxNum(pid),k=0;
+    for(const s of src){let nm=ch(s.name);while(names.has(nm))nm+=" (копия)";names.add(nm);const sid=D.next++,list=D.cases.filter(c=>c.sec===s.id).sort((a,b)=>a.number-b.number);D.secs.push({id:sid,name:nm,order:++ord,pid,block:o.block,at:now});
+      for(const c of list){D.cases.push({id:D.next++,title:ch(c.title),desc:ch(c.desc),pre:ch(c.pre),steps:c.steps.map(ch),exp:ch(c.exp),pr:c.pr,st:0,sec:sid,bug:false,bugText:"",shots:[],number:++n,pid,at:now,up:now});k++}}
+    r={pid,s:src.length,k}});if(ok){const p=D.projects.find(p=>p.id===r.pid);snack(`Скопировано в «${p.name}»: ${nSecs(r.s)}, ${nCases(r.k)}`,r.pid!==D.cur?"Открыть":"",()=>{D.cur=r.pid;save();render()})}}
+
+/* ---------- действия ---------- */
+const picker=(accept,fn)=>{const f=$("#file");f.accept=accept;f.multiple=false;f.onchange=()=>{const x=f.files[0];f.value="";if(x)fn(x)};f.click()};
+const resetSt=(l,then)=>{const r=l.filter(c=>c.st);modal("Сбросить статусы?",`<p>Кейсов с проставленным статусом: ${r.length}. Все они вернутся в «Не запущен». Отметки багов не изменятся.</p>`,[["Сбросить",()=>{closeM();then?.();change(()=>r.forEach(c=>{c.st=0;c.up=Date.now()}),"Статусы сброшены: "+r.length);return false},"p",!r.length],["Отмена"]])};
+function delSections(ids,then){const l=D.secs.filter(s=>ids.has(s.id)),n=D.cases.filter(c=>ids.has(c.sec)).length;
+  const go=w=>()=>{closeM();SEL=null;change(()=>{if(w)D.cases=D.cases.filter(c=>!ids.has(c.sec));else D.cases.forEach(c=>{if(ids.has(c.sec))c.sec=null});D.secs=D.secs.filter(s=>!ids.has(s.id));renumber(project().id)},"Удалено: "+nSecs(l.length),!then);then?.();return false};
+  modal(l.length===1?`Удалить раздел «${l[0].name}»?`:`Удалить ${nSecs(l.length)}?`,`<p>${n?`Внутри ${nCases(n)}. Их можно оставить без раздела или удалить вместе с разделом.`:"Кейсов внутри нет."}</p>`,n?[["Удалить вместе с кейсами",go(true),"dn"],["Кейсы оставить",go(false)],["Отмена"]]:[["Удалить",go(false),"dn"],["Отмена"]])}
+function startRun(m){const l=scoped().filter(c=>m==="all"||(m==="unrun"?c.st===0:m==="failed"?c.st===2:c.st>1)),i=l.findIndex(c=>c.st===0);RUN={ids:l.map(c=>c.id),i:m==="all"&&i>0?i:0};closeM();nav({scr:"run",sec:V.sec});wake()}
+let lock=null;const wake=()=>{if(V.scr==="run"&&!document.hidden)navigator.wakeLock?.request("screen").then(l=>{lock?.release();lock=l}).catch(()=>{})};
+document.addEventListener("visibilitychange",wake);
+const runQ=()=>RUN.ids.map(byId).filter(Boolean),expName=()=>(V.sec==="all"?"test-cases":V.sec==="none"?"test-cases-no-section":fileBase(secTitle(),"section"))+(F==="bug"?"_bugs":"");
+const bulk=(msg,fn)=>{const s=SEL;SEL=null;change(()=>D.cases.forEach(c=>{if(s.has(c.id)){fn(c);c.up=Date.now()}}),msg+s.size)};
+const selCases=()=>cases().filter(c=>SEL.has(c.id));
+const A={closeM,back,
+btn(i){const b=pend[i];if(b[1]?.()!==false)closeM()},
+/* главный экран */
+sec(id){Q="";F=-1;nav({scr:"list",sec:/^\d+$/.test(id)?+id:id})},
+projects(){menu("Проекты",[...D.projects.map(p=>[(p.id===D.cur?"✓ ":"")+p.name,()=>{D.cur=p.id;save();SEL=null;closeM();render();return false}]),["+ Новый проект",()=>{askName("Новый проект","Название проекта","","Создать",n=>change(()=>{D.cur=D.next++;D.projects.push({id:D.cur,name:n,at:Date.now()})}));return false}],["Переименовать текущий",()=>{askName("Переименовать проект","Название проекта",project().name,"Сохранить",n=>change(()=>{project().name=n}));return false}],D.projects.length>1&&["Удалить текущий",()=>{const p=project();modal(`Удалить проект «${p.name}»?`,`<p>Вместе с ним удалятся ${nSecs(secs().length)} и ${nCases(cases().length)}. Если нужно, сначала сохраните копию.</p>`,[["Удалить проект",()=>{closeM();change(()=>{for(const k of["cases","secs","blocks"])D[k]=D[k].filter(x=>x.pid!==p.id);D.projects=D.projects.filter(x=>x.id!==p.id);D.cur=D.projects[0].id},`Проект «${p.name}» удалён`);return false},"dn"],["Отмена"]]);return false},"li dn"]])},
+more(){const l=cases(),no=!l.length;menu("Меню",[["Импорт из файла",()=>{A.import();return false}],["Экспорт в Excel (все кейсы)",()=>{excel(l,fileBase(project().name,"test-cases"));return false},0,no],["Отправить результаты",()=>{sendResults();return false},0,no],["Принять результаты",()=>picker("",takeResults)],["Сохранить копию",()=>{backup();return false}],["Восстановить из копии",()=>picker("",restore)],["Общий доступ (через интернет)",()=>{A.cloud();return false}],["Тема: "+{auto:"как в системе",light:"светлая",dark:"тёмная"}[T],()=>{A.theme();return false}],["Как хранятся данные",()=>{info("Как хранятся данные","Кейсы и скриншоты лежат только в этом браузере. С приложением для Android они сами не объединяются: переносите их копией или результатами. На iPhone добавьте страницу на экран «Домой», иначе Safari может удалить данные, если долго не заходить. Время от времени сохраняйте копию.");return false}]])},
+theme(){menu("Тема",[["auto","Как в системе"],["light","Светлая"],["dark","Тёмная"]].map(([k,n])=>[(T===k?"✓ ":"")+n,()=>{T=k;try{localStorage.setItem("tc.theme",k)}catch(e){}document.documentElement.removeAttribute("data-theme");closeM();render();return false}]))},
+cloud(){modal("Общий доступ","<p>Если в приложении для Android у проекта включён «Общий доступ», его можно открыть здесь через интернет: видны все кейсы, статусы и баги меняются сразу на обоих устройствах.</p><p class=\"mu\">Войдите с той же почтой, что и в приложении. Содержание кейсов там не редактируется.</p>",[["Открыть",()=>{location.href="client/"},"p"],["Закрыть"]])},
+restoreHelp(){modal("Перенести с Android","<p>1. В приложении нажмите ⋮ и «Сохранить копию».</p><p>2. Отправьте файл себе, например в Telegram, и сохраните на этом устройстве.</p><p>3. Выберите его здесь. Перенесутся все проекты, вкладки, разделы, кейсы и скриншоты.</p>",[["Выбрать файл",()=>picker("",restore),"p"],["Закрыть"]])},
+import(){modal("Импорт из файла","<p>Файл Excel (.xlsx) или CSV. В первой строке названия столбцов: Раздел, Название, Описание, Предусловия, Шаги, Ожидаемый результат, Приоритет, Статус, Баг, Описание бага.</p><p class=\"mu\">Обязателен только столбец «Название». Каждый шаг с новой строки внутри ячейки или через знак |.</p>",[["Выбрать файл",()=>picker(".csv,.tsv,.txt,.xlsx",importFile),"p"],["Отмена"]])},
+newSec(){const t=tab();askName("Новый раздел","Название раздела","","Создать",n=>change(()=>D.secs.push({id:D.next++,name:n,order:Math.max(0,...secs().map(s=>s.order))+1,pid:project().id,block:typeof t==="number"?t:null,at:Date.now()})))},
+newCase:()=>openEditor(0),
+tab(id){D.tabs[project().id]=/^\d+$/.test(id)?+id:id;save();if(SEL)SEL=new Set();render()},
+newTab(){askName("Новая вкладка","Название вкладки","","Создать",n=>change(()=>{const id=D.next++;D.blocks.push({id,name:n,order:Math.max(0,...blocks().map(b=>b.order))+1,pid:project().id,at:Date.now()});D.tabs[project().id]=id}))},
+tabMenu(){const bs=blocks(),i=bs.findIndex(b=>b.id===tab()),b=bs[i],mv=d=>()=>{closeM();change(()=>{bs.splice(i+d,0,bs.splice(i,1)[0]);bs.forEach((x,k)=>{x.order=k+1})});return false};
+  menu(b.name,[["Переименовать вкладку",()=>{askName("Переименовать вкладку","Название вкладки",b.name,"Сохранить",n=>change(()=>{b.name=n}));return false}],["Сдвинуть влево",mv(-1),0,!i],["Сдвинуть вправо",mv(1),0,i===bs.length-1],["Удалить вкладку",()=>{closeM();change(()=>{D.secs.forEach(s=>{if(s.block===b.id)s.block=null});D.blocks=D.blocks.filter(x=>x.id!==b.id)},"Вкладка удалена, разделы остались");return false},"li dn"]])},
+/* выбор */
+select(){SEL=new Set();render()},unselect(){SEL=null;render()},
+tick(id){id=+id;SEL.has(id)?SEL.delete(id):SEL.add(id);const y=scrollY;render();scrollTo(0,y)},
+tickAll(){const ids=V.scr==="list"?visible().map(c=>c.id):secs().filter(s=>inTab(s)).map(s=>s.id);SEL=ids.every(i=>SEL.has(i))?new Set():new Set(ids);render()},
+moveSecs(){const s=SEL,go=b=>()=>{closeM();SEL=null;change(()=>D.secs.forEach(x=>{if(s.has(x.id))x.block=b}),"Перемещено: "+nSecs(s.size));return false};menu("Во вкладку",[["Без вкладки",go(null)],...blocks().map(b=>[b.name,go(b.id)]),["+ Новая вкладка",()=>{askName("Новая вкладка","Название вкладки","","Создать и переместить",n=>{SEL=null;change(()=>{const id=D.next++;D.blocks.push({id,name:n,order:Math.max(0,...blocks().map(b=>b.order))+1,pid:project().id,at:Date.now()});D.secs.forEach(x=>{if(s.has(x.id))x.block=id})},"Перемещено: "+nSecs(s.size))});return false}]])},
+resetSecs(){resetSt(cases().filter(c=>SEL.has(c.sec)),()=>{SEL=null})},
+delSecs(){delSections(SEL)},
+copySecs(){const s=SEL,tabs=()=>{const p=+$("#cp").value;$("#cn").parentNode.hidden=!!p;const b=p?blocks(p):[];$("#cb").parentNode.hidden=!b.length;$("#cb").innerHTML=`<option value="">Без вкладки</option>`+b.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")};
+  modal("Копировать разделы",`<p>${nSecs(s.size)}, ${nCases(cases().filter(c=>s.has(c.sec)).length)}. Исходные останутся на месте. В копиях статусы сброшены, багов и скриншотов нет.</p><label>В какой проект<select id="cp">${D.projects.map(p=>`<option value="${p.id}"${p.id===D.cur?" selected":""}>${esc(p.name)}${p.id===D.cur?" (текущий)":""}</option>`).join("")}<option value="0">Новый проект</option></select></label><label hidden>Название проекта<input id="cn"></label><label>В какую вкладку<select id="cb"></select></label><div class="two"><label>Заменить слово<input id="cf" placeholder="iOS"></label><label>на<input id="ct" placeholder="Android"></label></div><p class="err" id="ce" hidden></p>`,
+  [["Копировать",()=>{const o={pid:+$("#cp").value||0,name:$("#cn").value.trim(),block:+$("#cb").value||null,find:$("#cf").value,to:$("#ct").value},e=!o.pid&&!o.name?"Введите название проекта":o.find.trim()&&!o.to.trim()?"Укажите, на что заменить":"";if(e){$("#ce").textContent=e;$("#ce").hidden=false;return false}closeM();SEL=null;copySections(s,o);return false},"p"],["Отмена"]]);$("#cp").onchange=tabs;tabs()},
+moveCases(){const n=SEL.size,go=id=>()=>{closeM();bulk("Перемещено: ",c=>{c.sec=id});return false};menu(`Переместить: ${n}`,[["Без раздела",go(null)],...secs().map(s=>[s.name,go(s.id)])])},
+stCases(){menu("Статус",ST.map((s,i)=>[s,()=>{closeM();bulk(`Статус «${s}»: `,c=>{c.st=i});return false}]))},
+bugCases(){menu("Баг",[["Отметить багом",()=>{closeM();bulk("Отмечено багом: ",c=>{c.bug=true});return false}],["Снять отметку бага",()=>{closeM();bulk("Отметка бага снята: ",c=>{c.bug=false});return false}]])},
+pdfSel(){report(selCases(),secTitle())},
+delCases(){const ids=[...SEL];modal("Удалить кейсы?",`<p>Будет удалено: ${nCases(ids.length)}. Номера остальных сомкнутся.</p>`,[["Удалить",()=>{closeM();SEL=null;removeCases(ids,"Удалено: "+ids.length);return false},"dn"],["Отмена"]])},
+/* список кейсов */
+flt(id){F=id==="bug"?id:+id;render()},open:id=>openEditor(+id),
+share(){const l=visible(),b=l.filter(c=>c.bug);menu(`Выгрузить: ${nCases(l.length)}`,[["Excel (.xlsx)",()=>{excel(l,expName());return false},0,!l.length],["CSV",()=>{csvOut(l,expName());return false},0,!l.length],[`Отчёт по багам, PDF (${b.length})`,()=>{report(b,secTitle());return false},0,!b.length]])},
+listMenu(){const real=typeof V.sec==="number",s=real&&D.secs.find(s=>s.id===V.sec);menu(secTitle(),[["Сбросить статусы",()=>{resetSt(scoped());return false},0,!scoped().some(c=>c.st)],["Импорт из файла",()=>{A.import();return false}],real&&["Переименовать раздел",()=>{askName("Переименовать раздел","Название раздела",s.name,"Сохранить",n=>change(()=>{s.name=n}));return false}],real&&["Удалить раздел",()=>{delSections(new Set([s.id]),back);return false},"li dn"]])},
+caseMenu(id){const c=byId(id);menu(code(c)+" "+c.title,[["Копировать",()=>{closeM();copyCase(c.id);return false}],["Поделиться текстом",()=>{shareText(caseText(c))}],c.bug&&["Отправить баг",()=>{sendBug(c);return false}],["Удалить",()=>{closeM();removeCases([c.id],code(c)+" удалён");return false},"li dn"]])},
+/* редактор */
+saveCase,addStep(){E.f.steps.push("");drawSteps();$("#steps").lastChild.querySelector("textarea").focus()},rmStep(i){E.f.steps.splice(+i,1);if(!E.f.steps.length)E.f.steps=[""];drawSteps()},
+addShot(){const f=$("#shotf");f.onchange=()=>{const x=[...f.files];f.value="";addShots(x)};f.click()},rmShot(id){E.f.shots=E.f.shots.filter(x=>x!==id);drawShots()},view(id,el){$("#lb").innerHTML=`<img src="${el.querySelector("img").src}" alt="Скриншот">`;$("#lb").hidden=false},
+tg(){const f=clean(E.f);if(!f.title)f.title="Без названия";sendBug({...f,number:byId(E.id)?.number||0})},
+edMenu(){const id=E.id,c=byId(id);menu(code(c),[["Поделиться текстом",()=>{shareText(caseText({...c,...clean(E.f)}))}],["Копировать кейс",()=>{closeM();if(dirty()){snack("Сначала сохраните изменения");return false}copyCase(id);return false}],["Удалить кейс",()=>{closeM();E=null;const s=code(c);removeCases([id],s+" удалён");back();return false},"li dn"]])},
+/* прогон */
+runAsk(){const a=scoped(),n=i=>a.filter(c=>c.st===i).length;menu("Что проходить?",[[`Все кейсы (${a.length})`,()=>{startRun("all");return false}],[`Только непройденные (${n(0)})`,()=>{startRun("unrun");return false},0,!n(0)],[`Только проваленные (${n(2)})`,()=>{startRun("failed");return false},0,!n(2)],n(3)&&[`Проваленные и заблокированные (${n(2)+n(3)})`,()=>{startRun("fb");return false}]])},
+mark(s){const c=runQ()[RUN.i];if(change(()=>{c.st=+s;c.up=Date.now()},"",false)){RUN.i++;render();scrollTo(0,0)}},
+runPrev(){RUN.i--;render();scrollTo(0,0)},runSkip(){RUN.i++;render();scrollTo(0,0)},runAgain(){RUN.i=0;render()},runUnrun(){RUN.i=Math.max(0,runQ().findIndex(c=>c.st===0));render()},runFailed(){RUN={ids:runQ().filter(c=>c.st===2).map(c=>c.id),i:0};render()}};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el&&!el.disabled)A[el.dataset.a]?.(el.dataset.id,el)});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;if(d.st)change(()=>{const c=byId(d.st);c.st=+t.value;c.up=Date.now()});
+  else if(d.f==="sec")E.f.sec=t.value?+t.value:null;else if(d.f==="pr"||d.f==="st")E.f[d.f]=+t.value;else if(d.f==="bug"){E.f.bug=t.checked;$("#bugw").hidden=!t.checked;$("#bugw").querySelectorAll("textarea").forEach(grow)}});
+const store=t=>{if(t.dataset.step)E.f.steps[+t.dataset.step]=t.value;else if(t.dataset.f)E.f[t.dataset.f]=t.value};
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="q"){Q=t.value;drawCases();return}if(t.tagName!=="TEXTAREA"||!E)return;
+  if(t.classList.contains("one"))t.value=t.value.replace(/\n/g," ");else if(e.inputType==="insertLineBreak"||e.inputType==="insertParagraph")afterEnter(t);if(t.dataset.f==="title")$("#noT").hidden=true;store(t);grow(t)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#lb").hidden)$("#lb").hidden=true;else if(!$("#ov").hidden)closeM()}if(e.key==="Enter"&&e.target.id==="nm"){e.preventDefault();A.btn(0)}});
+/* Кнопки списка появляются под полем, в котором сейчас курсор */
+const BL=document.createElement("div");BL.className="bl";BL.innerHTML=["•","—","*","1."].map(b=>`<button type="button" data-bl="${b}" aria-label="Список ${b}">${b}</button>`).join("");
+let down=false;
+const placeBL=()=>{if(down)return setTimeout(placeBL,60);const t=document.activeElement;if(t?.tagName==="TEXTAREA"&&E&&!t.classList.contains("one")){if(BL.t!==t||!BL.isConnected){(t.closest(".st")||t.closest("label")).after(BL);BL.t=t}}else if(!BL.contains(t))BL.remove()};
+/* Панель двигаем только после касания: иначе кнопка под пальцем успевает съехать */
+document.addEventListener("focusin",()=>setTimeout(placeBL,60));document.addEventListener("focusout",()=>setTimeout(placeBL,60));
+document.addEventListener("pointerdown",()=>{down=true},true);for(const n of["pointerup","pointercancel"])document.addEventListener(n,()=>{setTimeout(()=>{down=false},30)},true);
+BL.addEventListener("pointerdown",e=>e.preventDefault());BL.addEventListener("mousedown",e=>e.preventDefault());
+BL.addEventListener("click",e=>{const b=e.target.dataset.bl,t=BL.t;if(!b||!t)return;t.focus({preventScroll:true});toggleList(t,b);store(t);grow(t)});
+document.addEventListener("paste",e=>{if(!E?.f.bug)return;const f=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith("image/"));if(f.length){e.preventDefault();addShots(f)}});
 $("#lb").onclick=()=>{$("#lb").hidden=true};
-$("#shotf").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";addShots(fs)});
-document.addEventListener("paste",e=>{const b=$("#bugw");if(!E||!b||b.hidden)return;const fs=[...(e.clipboardData?e.clipboardData.files:[])].filter(f=>f.type.startsWith("image/"));if(fs.length){e.preventDefault();addShots(fs)}});
-let DR=null;
-document.addEventListener("pointerdown",e=>{const h=e.target.closest(".hd");if(!h)return;DR=h.closest(".st");DR.classList.add("drag");$("#steps").setPointerCapture(e.pointerId);e.preventDefault()});
-document.addEventListener("pointermove",e=>{if(!DR)return;const t=document.elementFromPoint(e.clientX,e.clientY),r=t&&t.closest("#steps .st");if(r&&r!==DR)r.parentNode.insertBefore(DR,DR.compareDocumentPosition(r)&4?r.nextSibling:r)});
-const endDrag=()=>{if(!DR)return;DR=null;E.steps=[...document.querySelectorAll("#steps .si")].map(i=>i.value);steps()};
-document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
-A.tg=async()=>{const o=readForm();if(!o)return;const sn=o.sec?(D.secs.find(s=>s.id===o.sec)||{}).name:"",L=["🐞 Баг: "+(E.id?code({id:E.id})+" — ":"")+o.title,[sn&&"Раздел: "+sn,"Приоритет: "+PR[o.pr]].filter(Boolean).join(" · ")],blk=(t,b)=>{if(b)L.push("",t+":",b)};
-blk("Что не так",o.bugText);blk("Предусловия",o.pre);blk("Шаги воспроизведения",o.steps.map((s,i)=>(i+1)+". "+s).join("\n"));blk("Ожидаемый результат",o.exp);
-const text=L.join("\n").slice(0,4000),d={text},files=await Promise.all(o.shots.map(async(id,i)=>new File([await getImg(id)],"screen"+(i+1)+".jpg",{type:"image/jpeg"})));if(files.length)d.files=files;
-if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d);return}catch(e){if(e.name==="AbortError")return}}
-try{await navigator.clipboard.writeText(text)}catch(e){}
-window.open("https://t.me/share/url?url=%20&text="+encodeURIComponent(text),"_blank");
-toast(files.length?"Текст скопирован. Браузер не умеет прикладывать картинки к Telegram, добавьте скриншоты вручную или отправьте баг с телефона.":"Текст скопирован и передан в Telegram.")};
-const tbl=()=>[["Раздел","Название","Описание","Предусловия","Шаги","Ожидаемый результат","Приоритет","Статус","Баг","Описание бага"]].concat(D.cases.map(c=>[secOf(c),c.title,c.desc,c.pre,c.steps.map((s,i)=>(i+1)+". "+s).join("\n"),c.exp,PR[c.pr],ST[c.st],c.bug?"Да":"",c.bugText||""]));
-const dl=(b,n)=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove()};
-A.exp=()=>{const q=s=>/[\t\n"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;modal(`<h3>Экспорт</h3><p class="mu" style="margin:0">Скачайте файл или скопируйте таблицу и вставьте в Excel или Google Таблицы. Формат понимает импорт и приложение для Android.</p><textarea id="xt" readonly>${esc(tbl().map(r=>r.map(q).join("\t")).join("\n"))}</textarea><div class="row"><button class="b p" data-a="xlsx">Скачать Excel</button><button class="b t" data-a="csvf">Скачать CSV</button><button class="b t" data-a="copy">Скопировать</button><span class="sp"></span><button class="b t" data-a="x">Закрыть</button></div>`)};
-A.xlsx=()=>{if(!window.XLSX)return toast("Библиотека Excel не загрузилась, скачайте CSV");const ws=XLSX.utils.aoa_to_sheet(tbl()),wb=XLSX.utils.book_new();ws["!cols"]=[16,36,34,30,50,42,12,15,8,40].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,"Кейсы");XLSX.writeFile(wb,"test-cases.xlsx")};
-A.csvf=()=>{const q=s=>/[;\n"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;dl(new Blob(["\uFEFF"+tbl().map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"test-cases.csv")};
-tx("readonly",s=>s.getAllKeys()).then(ks=>{const u=new Set(D.cases.flatMap(c=>c.shots||[]));ks.filter(k=>!u.has(k)).forEach(delImg)}).catch(()=>{});
-applyTheme();render();
+/* Перетаскивание разделов и шагов */
+let G=null;
+document.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-drag]");if(!h)return;e.preventDefault();if(h.dataset.drag==="step")BL.remove();const el=h.closest(h.dataset.drag==="sec"?".sc":".st");G={el,kind:h.dataset.drag,x:e.clientX,y:e.clientY};el.classList.add("drag");h.setPointerCapture(e.pointerId);G.t=setInterval(()=>{const s=G.y<90?-12:G.y>innerHeight-90?12:0;if(s){scrollBy(0,s);dragTo()}},16)});
+function dragTo(){const sel=G.kind==="sec"?"#secs .sc[data-sid]":"#steps .st",r=document.elementsFromPoint(G.x,G.y).map(x=>x.closest(sel)).find(x=>x&&x!==G.el);if(!r||G.kind==="sec"&&!/^\d+$/.test(r.dataset.sid))return;const b=r.getBoundingClientRect(),dn=G.el.compareDocumentPosition(r)&4,side=G.el.getBoundingClientRect().top===b.top;
+  if(side||(dn?G.y>b.top+b.height/2:G.y<b.top+b.height/2))dn?r.after(G.el):r.before(G.el)}
+document.addEventListener("pointermove",e=>{if(G){G.x=e.clientX;G.y=e.clientY;dragTo()}});
+function drop(){if(!G)return;const g=G;G=null;clearInterval(g.t);g.el.classList.remove("drag");
+  if(g.kind==="step"){E.f.steps=[...document.querySelectorAll("#steps textarea")].map(t=>t.value);drawSteps();return}
+  const ids=[...document.querySelectorAll("#secs .sc")].map(x=>+x.dataset.sid).filter(Boolean),set=new Set(ids);let i=0;const order=secs().map(s=>set.has(s.id)?ids[i++]:s.id);
+  if(order.join()!==secs().map(s=>s.id).join())change(()=>order.forEach((id,k)=>{D.secs.find(s=>s.id===id).order=k+1}))}
+document.addEventListener("pointerup",drop);document.addEventListener("pointercancel",drop);
+/* Другая вкладка браузера изменила данные */
+addEventListener("storage",e=>{if(e.key===KEY&&e.newValue){try{D=JSON.parse(e.newValue)}catch(x){return}if(V.scr!=="edit")render()}});
+addEventListener("beforeunload",e=>{if(E&&dirty())e.preventDefault()});
+
+load();history.replaceState({scr:"home"},"");render();cleanup();navigator.storage?.persist?.().catch(()=>{});
+if(damaged)info("Данные не прочитались","Сохранённые кейсы повреждены. Ничего не меняйте и восстановите данные из копии.");
 </script></body></html>
