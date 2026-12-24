@@ -170,7 +170,7 @@ fun EditorScreen(
 
     fun save() {
         val tc = buildCase() ?: return
-        vm.save(tc, onDone = onClose)
+        vm.save(tc, original, onDone = onClose)
     }
 
     /** Копия того, что сейчас в форме (даже если ещё не сохранено). */

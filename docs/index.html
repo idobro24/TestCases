@@ -14,7 +14,7 @@
 :root{--bg:#F3F5FA;--sf:#fff;--tx:#161A26;--mu:#585E72;--ol:#DADEE9;--pr:#3648C9;--pc:#E1E5FF;--on:#fff;--so:#fff;--nr:#656B7E;--ok:#12804B;--bad:#C42B3E;--blk:#9A5F05;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1220;--sf:#181C2C;--tx:#E4E6F0;--mu:#A9AEC2;--ol:#2E3448;--pr:#B7C0FF;--pc:#2A3596;--on:#0F1A6B;--so:#10131F;--nr:#9AA0B4;--ok:#4CD08C;--bad:#FF7A88;--blk:#F2B84B;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0F1220;--sf:#181C2C;--tx:#E4E6F0;--mu:#A9AEC2;--ol:#2E3448;--pr:#B7C0FF;--pc:#2A3596;--on:#0F1A6B;--so:#10131F;--nr:#9AA0B4;--ok:#4CD08C;--bad:#FF7A88;--blk:#F2B84B;color-scheme:dark}
-*{box-sizing:border-box}[hidden]{display:none!important}
+*{box-sizing:border-box;touch-action:manipulation}[hidden]{display:none!important}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-text-size-adjust:100%}body.lock{overflow:hidden}
 h1{font-size:26px;line-height:1.2;margin:0;letter-spacing:-.4px;overflow-wrap:anywhere}h2{font-size:20px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:20px;line-height:1.3;margin:0;overflow-wrap:anywhere}p{margin:0}small{font-size:13px}
 .w{max-width:1000px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(90px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}.nar{max-width:660px}
@@ -23,7 +23,7 @@ h1{font-size:26px;line-height:1.2;margin:0;letter-spacing:-.4px;overflow-wrap:an
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .b{min-height:44px;border:1px solid var(--ol);background:var(--sf);color:var(--tx);border-radius:13px;padding:9px 14px;white-space:nowrap}.b.p{background:var(--pr);color:var(--on);border-color:var(--pr);font-weight:600}.b.t{background:var(--pc);border-color:transparent}.b.dn{color:var(--bad)}.b:disabled{opacity:.4;cursor:default}
 .b.ic{min-width:44px;padding:0;font-size:20px;line-height:1;display:inline-grid;place-items:center;flex:none}.b.sm{min-height:38px;min-width:38px;font-size:16px}.b.save{min-height:52px;margin-top:8px}.ln{border:0;background:none;color:var(--pr);padding:8px 8px 8px 0;min-height:44px;text-align:left;align-self:flex-start}
-.pj{border:0;background:none;padding:4px 0;text-align:left;flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px}
+.sy{border:0;background:none;padding:6px 0;min-height:32px;font-size:13px;text-align:left;align-self:flex-start;margin:-10px 0 -4px}.pj{border:0;background:none;padding:4px 0;text-align:left;flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px}
 .fl{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}.tabs{display:flex;flex-wrap:wrap;gap:10px}.tabs .ch{display:flex;align-items:center;gap:8px;max-width:100%}.el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mm{font-style:normal;font-size:18px;line-height:1}.ch.add{border-style:dashed;background:none;color:var(--pr)}.fl::-webkit-scrollbar{display:none}.fl>*{flex:none}
 .ch{border:1px solid var(--ol);background:var(--sf);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}.ch.on{background:var(--pc);border-color:var(--pr)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
@@ -78,7 +78,7 @@ function load(){
     if(r)D=JSON.parse(r);else if(old){D=migrate(JSON.parse(old));save()}
   }catch(e){damaged=true;try{localStorage.setItem(KEY+".bad",localStorage.getItem(KEY)||"")}catch(x){}}
   if(!Array.isArray(D.projects)||!D.projects.length)D=blank()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){return false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));pushSoon();return true}catch(e){return false}}
 /* Любое изменение идёт через change: если не сохранилось, всё возвращается как было */
 function change(fn,msg,draw=true){
   const before=JSON.stringify(D);try{fn()}catch(e){D=JSON.parse(before);info("Не получилось",e.message);return false}
@@ -135,10 +135,10 @@ function homeView(){
   const p=project(),all=cases(),ss=secs(),bs=blocks(),t=tab(),shown=ss.filter(s=>inTab(s,t)),loose=all.filter(c=>c.sec==null);
   const card=(id,name,list,badge)=>`<div class="card sc${id==="all"?" hl":""}${SEL?.has(id)?" sel":""}" data-sid="${id}"><button class="scb" data-a="${SEL?"tick":"sec"}" data-id="${id}">${SEL?`<i class="ck" aria-hidden="true"></i>`:""}<span class="gr">${badge?`<small class="bd">${esc(badge)}</small>`:""}<b>${esc(name)}</b><small class="mu">${list.length?`${nCases(list.length)}, пройдено ${list.filter(c=>c.st===1).length}`:"Пока пусто"}</small>${list.length?bar(list):""}</span></button>${!SEL&&typeof id==="number"&&shown.length>1?`<span class="hd" data-drag="sec" title="Потяните, чтобы переместить">⠿</span>`:""}</div>`;
   const head=SEL?selHead(shown.map(s=>s.id),[["copySecs","В проект"],["moveSecs","Во вкладку"],["resetSecs","Сброс статусов"],["delSecs","Удалить"]])
-   :`<header class="row"><button class="pj" data-a="projects"><h1>${esc(p.name)}</h1><span aria-hidden="true">▾</span><span class="vh">Сменить проект</span></button><button class="b t ic" data-a="more" aria-label="Меню">⋯</button></header>
+   :`<header class="row"><button class="pj" data-a="projects"><h1>${esc(p.name)}</h1><span aria-hidden="true">▾</span><span class="vh">Сменить проект</span></button><button class="b t ic" data-a="more" aria-label="Меню">⋯</button></header>${syncLine()}
   ${all.length?`<p class="mu">${done(all)}</p>${bar(all)}`:""}<div class="row wrap"><button class="b p" data-a="newSec">+ Раздел</button><button class="b" data-a="newCase">+ Кейс</button>${all.length||ss.length?"":`<button class="b t" data-a="import">Импорт</button>`}<span class="sp"></span>${ss.length?`<button class="b t" data-a="select">Выбрать</button>`:""}</div>`;
   const tabs=ss.length||bs.length?`<div class="tabs">${chip(t==="all","tab","all","Все")}${bs.map(b=>t===b.id?`<button class="ch on" aria-pressed="true" data-a="tabMenu" aria-label="${esc(b.name)}: действия с вкладкой"><span class="el">${esc(b.name)}</span><i class="mm" aria-hidden="true">⋯</i></button>`:chip(false,"tab",b.id,`<span class="el">${esc(b.name)}</span>`)).join("")}${bs.length&&(ss.some(s=>s.block==null)||t==="none")?chip(t==="none","tab","none","Без вкладки"):""}<button class="ch add" data-a="newTab">+ Вкладка</button></div>`:"";
-  const body=!all.length&&!ss.length?`<div class="c"><h2>Пока ничего нет</h2><p class="mu">Создайте раздел, загрузите кейсы из файла или перенесите всё из приложения для Android.</p><button class="b" data-a="restoreHelp">Перенести с Android</button></div>`
+  const body=!all.length&&!ss.length?`<div class="c"><h2>Пока ничего нет</h2><p class="mu">Создайте раздел, загрузите кейсы из файла или перенесите всё из приложения для Android.</p><button class="b p" data-a="cloud">Синхронизировать с другим устройством</button><button class="b" data-a="restoreHelp">Перенести копией с Android</button></div>`
    :`<div class="grid" id="secs">${!SEL&&t==="all"?card("all","Все кейсы",all):""}${shown.map(s=>card(s.id,s.name,all.filter(c=>c.sec===s.id),t==="all"?bs.find(b=>b.id===s.block)?.name:"")).join("")}${!SEL&&t==="all"&&loose.length&&ss.length?card("none","Без раздела",loose):""}</div>${!shown.length&&t!=="all"?`<p class="mu c">Во вкладке пока нет разделов. Нажмите «+ Раздел» или перенесите готовые через «Выбрать».</p>`:""}`;
   return`<div class="w">${head}${tabs}${body}</div>`}
 const selHead=(ids,acts)=>{const all=ids.length&&ids.every(i=>SEL.has(i));return`<header class="selh"><div class="row"><button class="b t ic" data-a="unselect" aria-label="Отменить выбор">✕</button><h2 class="gr">Выбрано: ${SEL.size}</h2><button class="b t" data-a="tickAll">${all?"Снять все":"Выбрать все"}</button></div><div class="fl">${acts.map(([a,n])=>`<button class="b${/^del/.test(a)?" dn":""}" data-a="${a}"${SEL.size?"":" disabled"}>${n}</button>`).join("")}</div></header>`};
@@ -191,7 +191,7 @@ function drawShots(){const h=$("#shots");if(!h)return;urls.forEach(u=>URL.revoke
 function leaveEditor(){modal("Сохранить изменения?","<p>В кейсе есть несохранённые правки. Если выйти сейчас, они пропадут.</p>",[["Сохранить",()=>{closeM();saveCase();return false},"p"],["Выйти без сохранения",()=>{E=null;back()},"dn"],["Продолжить редактирование"]])}
 function saveCase(){
   const f=clean(E.f),id=E.id,now=Date.now();if(!f.title){$("#noT").hidden=false;const t=$('[data-f="title"]');t.focus();t.scrollIntoView({block:"center"});return}
-  if(change(()=>{const c=id&&byId(id);if(c)Object.assign(c,f,{up:now});else D.cases.push({id:D.next++,...f,number:maxNum(project().id)+1,pid:project().id,at:now,up:now})},"",false)){E=null;back()}}
+  if(change(()=>{const c=id&&byId(id);if(f.sec!=null&&!D.secs.some(s=>s.id===f.sec))f.sec=null;/* меняем только то, что правили: статус мог прийти с другого устройства */if(c){const o=JSON.parse(E.orig);for(const k in f)if(JSON.stringify(f[k])!==JSON.stringify(o[k]))c[k]=f[k];c.up=now}else D.cases.push({id:D.next++,...f,number:maxNum(project().id)+1,pid:project().id,at:now,up:now})},"",false)){E=null;back()}}
 function copyCase(id){const c=byId(id),now=Date.now();let n;
   change(()=>{n={...structuredClone(c),id:D.next++,title:c.title+" (копия)",st:0,number:maxNum(c.pid)+1,at:now,up:now};D.cases.push(n)});snack("Создана копия "+code(n),"Открыть",()=>openEditor(n.id))}
 function removeCases(ids,msg){const s=new Set(ids);change(()=>{D.cases=D.cases.filter(c=>!s.has(c.id));renumber(project().id)},msg)}
@@ -267,7 +267,7 @@ const restore=guard("Копия не открылась",async file=>{busy("Чи
   const o=await readJson(z,"data.json");if(o.app!=="testcases")throw Error("Это не копия приложения «Тест-кейсы».");if(o.format>3)throw Error("Копия сделана более новой версией приложения.");
   const N=fromBackup(o),shots=[...z.keys()].filter(k=>k.startsWith("screens/")).length,has=D.cases.length+D.secs.length;
   modal("Восстановить из копии?",`<p>В копии: ${plural(N.projects.length,"проект","проекта","проектов")}, ${nSecs(N.secs.length)}, ${nCases(N.cases.length)}, скриншотов: ${shots}.</p>${has?`<p>Сейчас здесь: ${plural(D.projects.length,"проект","проекта","проектов")}, ${nSecs(D.secs.length)}, ${nCases(D.cases.length)}. <b>Всё это будет заменено содержимым копии.</b> Отменить нельзя.</p>`:""}`,
-    [[has?"Заменить данные":"Восстановить",()=>{guard("Не восстановлено",async()=>{busy("Восстанавливаю");await putShots(z,new Set(N.cases.flatMap(c=>c.shots)));closeM();if(change(()=>{D=N}))snack("Копия восстановлена")})();return false},has?"dn":"p"],["Отмена"]])});
+    [[has?"Заменить данные":"Восстановить",()=>{guard("Не восстановлено",async()=>{busy("Восстанавливаю");await putShots(z,new Set(N.cases.flatMap(c=>c.shots)));closeM();if(change(()=>{D=N})){relink();snack("Копия восстановлена")}})();return false},has?"dn":"p"],["Отмена"]])});
 
 /* ---------- обмен результатами ---------- */
 const sendResults=guard("Файл не создан",async()=>{const l=cases(),p=project();busy("Готовлю результаты");
@@ -354,9 +354,8 @@ btn(i){const b=pend[i];if(b[1]?.()!==false)closeM()},
 /* главный экран */
 sec(id){Q="";F=-1;nav({scr:"list",sec:/^\d+$/.test(id)?+id:id})},
 projects(){menu("Проекты",[...D.projects.map(p=>[(p.id===D.cur?"✓ ":"")+p.name,()=>{D.cur=p.id;save();SEL=null;closeM();render();return false}]),["+ Новый проект",()=>{askName("Новый проект","Название проекта","","Создать",n=>change(()=>{D.cur=D.next++;D.projects.push({id:D.cur,name:n,at:Date.now()})}));return false}],["Переименовать текущий",()=>{askName("Переименовать проект","Название проекта",project().name,"Сохранить",n=>change(()=>{project().name=n}));return false}],D.projects.length>1&&["Удалить текущий",()=>{const p=project();modal(`Удалить проект «${p.name}»?`,`<p>Вместе с ним удалятся ${nSecs(secs().length)} и ${nCases(cases().length)}. Если нужно, сначала сохраните копию.</p>`,[["Удалить проект",()=>{closeM();change(()=>{for(const k of["cases","secs","blocks"])D[k]=D[k].filter(x=>x.pid!==p.id);D.projects=D.projects.filter(x=>x.id!==p.id);D.cur=D.projects[0].id},`Проект «${p.name}» удалён`);return false},"dn"],["Отмена"]]);return false},"li dn"]])},
-more(){const l=cases(),no=!l.length;menu("Меню",[["Импорт из файла",()=>{A.import();return false}],["Экспорт в Excel (все кейсы)",()=>{excel(l,fileBase(project().name,"test-cases"));return false},0,no],["Отправить результаты",()=>{sendResults();return false},0,no],["Принять результаты",()=>picker("",takeResults)],["Сохранить копию",()=>{backup();return false}],["Восстановить из копии",()=>picker("",restore)],["Общий доступ (через интернет)",()=>{A.cloud();return false}],["Тема: "+{auto:"как в системе",light:"светлая",dark:"тёмная"}[T],()=>{A.theme();return false}],["Как хранятся данные",()=>{info("Как хранятся данные","Кейсы и скриншоты лежат только в этом браузере. С приложением для Android они сами не объединяются: переносите их копией или результатами. На iPhone добавьте страницу на экран «Домой», иначе Safari может удалить данные, если долго не заходить. Время от времени сохраняйте копию.");return false}]])},
+more(){const l=cases(),no=!l.length;menu("Меню",[["Импорт из файла",()=>{A.import();return false}],["Экспорт в Excel (все кейсы)",()=>{excel(l,fileBase(project().name,"test-cases"));return false},0,no],["Отправить результаты",()=>{sendResults();return false},0,no],["Принять результаты",()=>picker("",takeResults)],["Сохранить копию",()=>{backup();return false}],["Восстановить из копии",()=>picker("",restore)],["Синхронизация",()=>{A.cloud();return false}],["Тема: "+{auto:"как в системе",light:"светлая",dark:"тёмная"}[T],()=>{A.theme();return false}],["Как хранятся данные",()=>{info("Как хранятся данные","Кейсы и скриншоты лежат в этом браузере. Чтобы кейсы, статусы и баги были одинаковыми здесь и в приложении для Android, включите «Синхронизацию» в меню. Скриншоты через неё не передаются, их переносит только копия. На iPhone добавьте страницу на экран «Домой», иначе Safari может удалить данные, если долго не заходить. Время от времени сохраняйте копию.");return false}]])},
 theme(){menu("Тема",[["auto","Как в системе"],["light","Светлая"],["dark","Тёмная"]].map(([k,n])=>[(T===k?"✓ ":"")+n,()=>{T=k;try{localStorage.setItem("tc.theme",k)}catch(e){}document.documentElement.removeAttribute("data-theme");closeM();render();return false}]))},
-cloud(){modal("Общий доступ","<p>Если в приложении для Android у проекта включён «Общий доступ», его можно открыть здесь через интернет: видны все кейсы, статусы и баги меняются сразу на обоих устройствах.</p><p class=\"mu\">Войдите с той же почтой, что и в приложении. Содержание кейсов там не редактируется.</p>",[["Открыть",()=>{location.href="client/"},"p"],["Закрыть"]])},
 restoreHelp(){modal("Перенести с Android","<p>1. В приложении нажмите ⋮ и «Сохранить копию».</p><p>2. Отправьте файл себе, например в Telegram, и сохраните на этом устройстве.</p><p>3. Выберите его здесь. Перенесутся все проекты, вкладки, разделы, кейсы и скриншоты.</p>",[["Выбрать файл",()=>picker("",restore),"p"],["Закрыть"]])},
 import(){modal("Импорт из файла","<p>Файл Excel (.xlsx) или CSV. В первой строке названия столбцов: Раздел, Название, Описание, Предусловия, Шаги, Ожидаемый результат, Приоритет, Статус, Баг, Описание бага.</p><p class=\"mu\">Обязателен только столбец «Название». Каждый шаг с новой строки внутри ячейки или через знак |.</p>",[["Выбрать файл",()=>picker(".csv,.tsv,.txt,.xlsx",importFile),"p"],["Отмена"]])},
 newSec(){const t=tab();askName("Новый раздел","Название раздела","","Создать",n=>change(()=>D.secs.push({id:D.next++,name:n,order:Math.max(0,...secs().map(s=>s.order))+1,pid:project().id,block:typeof t==="number"?t:null,at:Date.now()})))},
@@ -423,10 +422,192 @@ function drop(){if(!G)return;const g=G;G=null;clearInterval(g.t);g.el.classList.
   const ids=[...document.querySelectorAll("#secs .sc")].map(x=>+x.dataset.sid).filter(Boolean),set=new Set(ids);let i=0;const order=secs().map(s=>set.has(s.id)?ids[i++]:s.id);
   if(order.join()!==secs().map(s=>s.id).join())change(()=>order.forEach((id,k)=>{D.secs.find(s=>s.id===id).order=k+1}))}
 document.addEventListener("pointerup",drop);document.addEventListener("pointercancel",drop);
+/* ---------- синхронизация ----------
+   Проект лежит на сервере и на каждом устройстве. Для каждого кейса помним, каким он был при последней сверке:
+   по этому видно, на какой стороне его изменили. Изменили с двух сторон сразу: остаётся более поздняя правка.
+   Протокол общий с Android (CloudSync.kt), менять нужно в обоих местах. */
+const CKEY="AIzaSyBURRrz-GS1xD5AlTFbxSHPitR19m2bQnI",DOCS="projects/testcases-df1a1/databases/(default)/documents",STORE="https://firestore.googleapis.com/v1/",AUTH="https://identitytoolkit.googleapis.com/v1/accounts:";
+const YK="tc.sync",blankY=()=>({email:"",uid:"",refresh:"",links:[]});let Y=blankY(),tok=null,yBusy=false,yAgain=false,yErr="",yAll=0,yT,yDraw=false,srv=null;const fullAt={};
+const loadY=()=>{try{Y=JSON.parse(localStorage.getItem(YK))||blankY()}catch(e){Y=blankY()}},saveY=()=>{try{localStorage.setItem(YK,JSON.stringify(Y))}catch(e){throw Error("В браузере закончилось место.")}};
+const linkOf=p=>p&&Y.links.find(l=>l.pid===p.id&&l.at===p.at);
+const cErr=(m,code)=>Object.assign(Error(m),{code});
+const CE={INVALID_LOGIN_CREDENTIALS:"Неверная почта или пароль.",EMAIL_NOT_FOUND:"Неверная почта или пароль.",INVALID_PASSWORD:"Неверная почта или пароль.",INVALID_EMAIL:"Проверьте адрес почты.",TOO_MANY_ATTEMPTS_TRY_LATER:"Слишком много попыток. Подождите немного и попробуйте снова.",PERMISSION_DENIED:"Сервер не дал доступ. Войдите с почтой владельца.",RESOURCE_EXHAUSTED:"Исчерпан бесплатный дневной лимит сервера. Изменения отправятся завтра."};
+for(const k of["TOKEN_EXPIRED","INVALID_REFRESH_TOKEN","USER_NOT_FOUND","USER_DISABLED","UNAUTHENTICATED"])CE[k]="Вход устарел. Выйдите и войдите ещё раз.";
+async function post(url,body,auth){let r,o;const form=typeof body==="string";
+  try{r=await fetch(url,{method:"POST",headers:{"Content-Type":form?"application/x-www-form-urlencoded":"application/json",...(auth?{Authorization:"Bearer "+auth}:{})},body:form?body:JSON.stringify(body),signal:AbortSignal.timeout?.(30000)});o=await r.json()}catch(e){throw cErr("Нет связи с сервером. Изменения отправятся, когда появится интернет.","NETWORK")}
+  if(r.ok)return o;const er=(Array.isArray(o)?o[0]:o)?.error||{},m=String(er.message||"").split(" ")[0],code=/^[A-Z_]{5,}$/.test(m)?m:er.status||"";
+  throw cErr(CE[code]||`Ошибка сервера (${r.status} ${code}).`,code)}
+async function token(){if(tok&&tok.exp>Date.now())return tok.id;if(!Y.refresh)throw cErr("Войдите, чтобы синхронизировать проект.","UNAUTHENTICATED");
+  const r=await post("https://securetoken.googleapis.com/v1/token?key="+CKEY,"grant_type=refresh_token&refresh_token="+encodeURIComponent(Y.refresh));tok={id:r.id_token,exp:Date.now()+(+r.expires_in-300)*1000};Y.refresh=r.refresh_token;saveY();return tok.id}
+/* Значения Firestore */
+const enc=x=>x==null?{nullValue:null}:typeof x==="string"?{stringValue:x}:typeof x==="boolean"?{booleanValue:x}:typeof x==="number"?Number.isInteger(x)?{integerValue:String(x)}:{doubleValue:x}:Array.isArray(x)?{arrayValue:{values:x.map(enc)}}:{mapValue:{fields:encF(x)}};
+const encF=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,enc(v)]));
+const dec=v=>"stringValue"in v?v.stringValue:"integerValue"in v?+v.integerValue:"doubleValue"in v?+v.doubleValue:"booleanValue"in v?v.booleanValue:"timestampValue"in v?v.timestampValue:v.arrayValue?(v.arrayValue.values||[]).map(dec):v.mapValue?decF(v.mapValue.fields):null;
+const decF=f=>Object.fromEntries(Object.entries(f||{}).map(([k,v])=>[k,dec(v)]));
+const docOf=d=>({...decF(d.fields),id:d.name.split("/").pop(),ver:d.updateTime});
+const ask=async(parent,q)=>(await post(STORE+parent+":runQuery",{structuredQuery:q},await token())).filter(r=>r.document).map(r=>docOf(r.document));
+const where=(f,op,v)=>({fieldFilter:{field:{fieldPath:f},op,value:v}});
+const ownProjects=()=>ask(DOCS,{from:[{collectionId:"projects"}],where:where("owner","EQUAL",enc(Y.uid))});
+const remoteCases=(rid,after)=>ask(DOCS+"/projects/"+rid,{from:[{collectionId:"cases"}],...(after?{where:where("updatedAt","GREATER_THAN",{timestampValue:after})}:{})});
+/* Проект с сервера; null — его там больше нет */
+async function remoteProject(rid){try{const r=await post(STORE+DOCS+":batchGet",{documents:[DOCS+"/projects/"+rid]},await token());return r[0]?.found?docOf(r[0].found):null}
+  catch(e){if(e.code!=="PERMISSION_DENIED")throw e;return(await ownProjects()).find(p=>p.id===rid)||null}}
+/* Меняются только перечисленные поля. ver — версия, которую мы видели; "" — документа ещё нет */
+const wr=(path,o,ver)=>({update:{name:DOCS+"/projects/"+path,fields:encF(o)},updateTransforms:[{fieldPath:"updatedAt",setToServerValue:"REQUEST_TIME"}],...(ver?{updateMask:{fieldPaths:Object.keys(o)},currentDocument:{updateTime:ver}}:{currentDocument:{exists:false}})});
+const commit=async w=>{const r=await post(STORE+DOCS+":commit",{writes:w},await token());return w.map((_,i)=>r.writeResults?.[i]?.updateTime||r.commitTime)};
+
+/* Сравнение */
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const CF=["title","desc","pre","steps","exp","priority","sectionId"],cHash=c=>hash(JSON.stringify(CF.map(k=>c[k]))),rHash=r=>hash(JSON.stringify([r.status,r.hasBug,r.bugText]));
+const fromDoc=r=>({title:r.title||"",desc:r.desc||"",pre:r.pre||"",steps:(r.steps||[]).filter(Boolean),exp:r.exp||"",priority:Math.min(3,Math.max(0,r.priority??1)),sectionId:r.sectionId||null});
+const resDoc=r=>({status:SN.includes(r.status)?r.status:SN[0],hasBug:!!r.hasBug,bugText:r.hasBug?r.bugText||"":""});
+const resLoc=c=>({status:SN[c.st],hasBug:!!c.bug,bugText:c.bug?c.bugText.slice(0,5000):""});
+/* Слияние списков (вкладки, разделы): B — было, L — здесь, R — на сервере */
+function merge3(B,L,R){const m=a=>new Map(a.map(x=>[x.id,x])),b=m(B),l=m(L),r=m(R),same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keep=id=>!b.has(id)||l.has(id)&&r.has(id),val=id=>!r.has(id)?l.get(id):!l.has(id)?r.get(id):b.has(id)&&!same(l.get(id),b.get(id))?l.get(id):r.get(id);
+  const moved=B.filter(x=>l.has(x.id)).map(x=>x.id).join()!==L.filter(x=>b.has(x.id)).map(x=>x.id).join(),[p,q]=moved?[L,R]:[R,L];
+  return[...new Set([...p,...q].map(x=>x.id))].filter(keep).map(val)}
+const newId=()=>Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(36).padStart(2,"0")).join("");
+/* Номер на сервере — место в порядке, а не то, что показано: у вставленного кейса он может быть дробным.
+   Тогда после удаления не нужно переписывать все кейсы, а номера у всех устройств одинаковые. */
+const byKey=(a,b)=>a.k-b.k||a.c.at-b.c.at||(a.rid<b.rid?-1:1);
+function placeKeys(items){ // items: {c,rid,k}; у новых k==null
+  const list=items.filter(x=>x.k!=null).sort(byKey),neu=items.filter(x=>x.k==null).sort((a,b)=>a.c.number-b.c.number||a.c.id-b.c.id),local=list.filter(x=>!x.fresh);
+  for(const n of neu){let p=null,last=true;for(const x of local){if(x.c.number<n.c.number||x.c.number===n.c.number&&x.c.id<n.c.id){if(!p||x.c.number>p.c.number||x.c.number===p.c.number&&x.c.id>p.c.id)p=x}else last=false}
+    const i=last?list.length:p?list.indexOf(p)+1:0,a=list[i-1]?.k,b=list[i]?.k;n.k=a==null?b==null?1:b-1:b==null?Math.floor(a)+1:(a+b)/2;list.splice(i,0,n);local.push(n)}
+  return list}
+
+/* Одна сверка проекта. Сначала забираем чужое, потом отправляем своё: если отправка не прошла, повторим в следующий раз */
+async function syncOnce(l,full){
+  const P=()=>D.projects.find(p=>p.id===l.pid&&p.at===l.at);if(!P()){Y.links=Y.links.filter(x=>x!==l);saveY();return}
+  let pd=l.sent?await remoteProject(l.rid):null;
+  if(l.sent&&(!pd||pd.closing)){Y.links=Y.links.filter(x=>x!==l);saveY();srv=null;snack(`«${P()?.name}» убрали с сервера. Здесь всё осталось.`);yDraw=true;return}
+  if(pd&&!(pd.v>=2))throw cErr("Обновите приложение на Android и откройте его: проект на сервере ещё в старом формате.");
+  const rem=l.sent?await remoteCases(l.rid,full?"":l.cur):[];
+  const known=()=>new Set([...(pd?.sections||[]).map(s=>s.id),...l.secs.map(s=>s.id)]);
+  if(rem.some(r=>!r.del&&r.sectionId&&!known().has(r.sectionId)))pd=await remoteProject(l.rid)||pd;
+  const p=P();if(!p)return;
+  /* С этого места и до отправки ничего не ждём: данные здесь не могут измениться */
+  const before=JSON.stringify(D),beforeY=JSON.stringify(l);let touched=false;const W=[];
+  const flip=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[v,k]));
+  const ridOf=(map,inv,id)=>inv[id]??(inv[id]=newId(),map[inv[id]]=id,inv[id]);
+  for(const m of["T","S"])for(const k in l[m])if(!D[m==="T"?"blocks":"secs"].some(x=>x.id===l[m][k]&&x.pid===p.id))delete l[m][k];
+  const Ti=flip(l.T),Si=flip(l.S);
+  const LT=blocks(p.id).map(b=>({id:ridOf(l.T,Ti,b.id),name:b.name})),LS=secs(p.id).map(s=>({id:ridOf(l.S,Si,s.id),name:s.name,tab:s.block==null?null:ridOf(l.T,Ti,s.block)}));
+  const RT=(pd?.tabs||[]).map(t=>({id:t.id,name:t.name})),RS=(pd?.sections||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(s=>({id:s.id,name:s.name,tab:s.tabId||null}));
+  const MT=pd?merge3(l.tabs,LT,RT):LT,tabIds=new Set(MT.map(t=>t.id)),MS=(pd?merge3(l.secs,LS,RS):LS).map(s=>({...s,tab:tabIds.has(s.tab)?s.tab:null})),MN=!pd||l.name!=null&&p.name!==l.name?p.name:pd.name;
+  if(MN!==p.name){p.name=MN;touched=true}
+  if(JSON.stringify(MT)!==JSON.stringify(LT)){touched=true;D.blocks=D.blocks.filter(b=>b.pid!==p.id||tabIds.has(Ti[b.id]));MT.forEach((t,i)=>{let b=D.blocks.find(b=>b.id===l.T[t.id]);if(!b){b={id:D.next++,pid:p.id,at:Date.now()};D.blocks.push(b);l.T[t.id]=b.id}b.name=t.name;b.order=i+1})}
+  /* Содержание кейсов снимаем до удаления разделов */
+  const mine=new Map(D.cases.filter(c=>c.pid===p.id).map(c=>[c.id,c])),snap=new Map([...mine].map(([id,c])=>[id,{title:c.title,desc:c.desc,pre:c.pre,steps:c.steps.filter(Boolean),exp:c.exp,priority:c.pr,sectionId:c.sec==null?null:Si[c.sec]??null}]));
+  const secIds=new Set(MS.map(s=>s.id)),norm=o=>(secIds.has(o.sectionId)||(o.sectionId=null),o);
+  if(JSON.stringify(MS)!==JSON.stringify(LS)){touched=true;D.secs=D.secs.filter(s=>s.pid!==p.id||secIds.has(Si[s.id]));MS.forEach((t,i)=>{let s=D.secs.find(s=>s.id===l.S[t.id]);if(!s){s={id:D.next++,pid:p.id,at:Date.now()};D.secs.push(s);l.S[t.id]=s.id}s.name=t.name;s.order=i+1;s.block=t.tab?l.T[t.tab]:null})}
+  mine.forEach(c=>{if(c.sec!=null&&!D.secs.some(s=>s.id===c.sec))c.sec=null});
+  if(pd){l.name=pd.name;l.tabs=RT;l.secs=RS}
+  const srvStruct=pd&&JSON.stringify([pd.name,RT,RS]),newStruct=JSON.stringify([MN,MT,MS]);
+  if(srvStruct!==newStruct){const o={name:MN,v:2,tabs:MT.map((t,i)=>({...t,order:i})),sections:MS.map((s,i)=>({id:s.id,name:s.name,order:i,tab:MT.find(t=>t.id===s.tab)?.name||"",tabId:s.tab}))};if(!pd)Object.assign(o,{owner:Y.uid,members:[Y.email]});
+    W.push([wr(l.rid,o,pd?.ver||""),()=>{l.sent=true;l.name=MN;l.tabs=MT;l.secs=MS}])}
+  /* Кейсы. Запись в l.ent: {i: id здесь, c и r: что было при прошлой сверке, k: место, v: версия, d: удалён} */
+  const R=new Map(rem.map(r=>[r.id,r])),byLocal=new Map(Object.entries(l.ent).map(([rid,e])=>[e.i,rid])),items=[],now=Date.now();
+  const put=(c,o)=>{c.title=o.title;c.desc=o.desc;c.pre=o.pre;c.steps=o.steps;c.exp=o.exp;c.pr=o.priority;c.sec=o.sectionId?l.S[o.sectionId]:null};
+  const putR=(c,o)=>{c.st=SN.indexOf(o.status);c.bug=o.hasBug;if(o.hasBug)c.bugText=o.bugText};
+  for(const r of rem){const e=l.ent[r.id];
+    if(r.del){if(e&&!e.d){if(mine.has(e.i)){D.cases=D.cases.filter(c=>c.id!==e.i);mine.delete(e.i);touched=true}e.d=1}if(e)e.v=r.ver;continue}
+    if(e&&(!e.d||mine.has(e.i)))continue;
+    /* Нового кейса здесь ещё нет. Если прошлая сверка оборвалась на полпути, он может уже лежать без пары */
+    const o=norm(fromDoc(r)),q=resDoc(r);let c=[...mine.values()].find(c=>!byLocal.has(c.id)&&c.at===r.made&&c.title===o.title);
+    if(!c){c={id:D.next++,bugText:"",shots:[],number:0,pid:p.id,at:r.made||now,up:r.at||now};put(c,o);putR(c,q);D.cases.push(c);touched=true;items.push({c,rid:r.id,k:r.number||0,fresh:true})}
+    else{mine.delete(c.id);items.push({c,rid:r.id,k:r.number||0})}
+    l.ent[r.id]={i:c.id,c:cHash(o),r:rHash(q),k:r.number||0,v:r.ver}}
+  for(const[id,c]of mine){let rid=byLocal.get(id);if(!rid){rid=newId();l.ent[rid]={i:id,v:""}}
+    const e=l.ent[rid],r=R.get(rid),L=norm(snap.get(id)),q=resLoc(c),lc=cHash(L),lr=rHash(q);
+    if(r&&r.del||e.d||full&&!r||!e.v&&!r){ // на сервере его нет или мы вернули удалённый
+      if(full&&!r)e.v="";delete e.d;const it={c,rid,k:e.k??null};items.push(it);
+      W.push([()=>wr(l.rid+"/cases/"+rid,{...L,...q,number:it.k,at:c.up,made:c.at,del:false,updatedBy:Y.email},e.v),v=>{l.ent[rid]={i:id,c:lc,r:lr,k:it.k,v}}]);continue}
+    items.push({c,rid,k:r?r.number||0:e.k});
+    if(!r&&e.c===lc&&e.r===lr)continue;
+    const o={},ro=r&&norm(fromDoc(r)),rq=r&&resDoc(r),rc=r?cHash(ro):e.c,rr=r?rHash(rq):e.r,mt=r&&r.updatedBy!==Y.email?Date.parse(r.updatedAt):r?.at||0;
+    if(lc!==rc){if(e.c==null?(r.at||0)>c.up:lc===e.c||rc!==e.c&&(r.at||0)>c.up){put(c,ro);touched=true;c.up=Math.max(c.up,r.at||0)}else Object.assign(o,L)}
+    if(lr!==rr){const zero=x=>x.status===SN[0]&&!x.hasBug,take=e.r==null?zero(q)||!zero(rq)&&mt>c.up:lr===e.r||rr!==e.r&&mt>c.up;if(take){putR(c,rq);touched=true;c.up=Math.max(c.up,mt)}else Object.assign(o,q)}
+    if(r)Object.assign(e,{c:rc,r:rr,k:r.number||0,v:r.ver});
+    if(Object.keys(o).length){const nc="title"in o?lc:rc,nr="status"in o?lr:rr;W.push([()=>wr(l.rid+"/cases/"+rid,{...o,at:c.up,updatedBy:Y.email},e.v),v=>{Object.assign(e,{c:nc,r:nr,v})}])}}
+  const here=new Set(D.cases.map(c=>c.id));
+  for(const[rid,e]of Object.entries(l.ent))if(!e.d&&!here.has(e.i)){if(!e.v)delete l.ent[rid];else W.push([()=>wr(l.rid+"/cases/"+rid,{del:true,at:now,updatedBy:Y.email},e.v),v=>{e.d=1;e.v=v}])}
+  placeKeys(items).forEach((x,i)=>{if(x.c.number!==i+1){x.c.number=i+1;touched=true}});
+  l.cur=rem.reduce((m,r)=>r.updatedAt>m?r.updatedAt:m,l.cur||"");
+  if(touched){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){D=JSON.parse(before);Object.assign(l,JSON.parse(beforeY));throw Error("В браузере закончилось место.")}if(pend_undo())snack();yDraw=true}
+  if(touched||W.length||rem.length)saveY();
+  for(let i=0;i<W.length;i+=200){const part=W.slice(i,i+200),v=await commit(part.map(w=>typeof w[0]==="function"?w[0]():w[0]));part.forEach((w,j)=>w[1](v[j]));saveY()}
+  l.ok=Date.now();if(full)fullAt[l.rid]=l.ok}
+/* Отмена вернула бы и то, что пришло с другого устройства */
+const pend_undo=()=>!$("#ts").hidden&&$("#ts button")?.textContent==="Отменить";
+async function syncLink(l){let full=!(Date.now()-(fullAt[l.rid]||0)<36e5);if(l.m){await matchUp(l);full=true}
+  try{await syncOnce(l,full)}catch(e){if(!["FAILED_PRECONDITION","ALREADY_EXISTS","NOT_FOUND","ABORTED"].includes(e.code))throw e;
+    /* Пока готовили запись, на сервере что-то изменилось: перечитываем всё и повторяем */
+    l.sent=true;await syncOnce(l,true)}}
+async function syncNow(all){if(!Y.refresh||!Y.links.length)return;if(yBusy){yAgain=true;return}yBusy=true;yAgain=false;
+  if(!all&&Date.now()-yAll>6e4)all=true;if(all)yAll=Date.now();let er="";
+  for(const l of[...Y.links])if(all||l.pid===D.cur)try{await syncLink(l)}catch(e){er=e.message}
+  yBusy=false;if(er!==yErr){yErr=er;yDraw=true}redraw();if(yAgain)syncNow()}
+/* Экран обновляем, только если это никому не помешает */
+function redraw(){const t=$("#sy");if(t)t.outerHTML=syncLine();if(!yDraw||G||E||["INPUT","SELECT","TEXTAREA"].includes(document.activeElement?.tagName))return;yDraw=false;
+  if(typeof V.sec==="number"&&!D.secs.some(s=>s.id===V.sec)){if(V.scr==="list"||V.scr==="run"){closeM();V={scr:"home"};SEL=null;history.replaceState(V,"")}}
+  if(SEL){const ok=new Set([...D.cases,...D.secs].map(x=>x.id));SEL.forEach(i=>{if(!ok.has(i))SEL.delete(i)})}
+  const y=scrollY;render();scrollTo(0,y)}
+const pushSoon=()=>{if(linkOf(D.projects.find(p=>p.id===D.cur))||Y.links.length){clearTimeout(yT);yT=setTimeout(()=>syncNow(true),700)}};
+function syncLine(){const l=linkOf(project());if(!l)return"";const t=l.ok?new Date(l.ok).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"}):"";
+  return`<button id="sy" class="sy${yErr?" bug":" mu"}" data-a="cloud"><span aria-hidden="true">⟳</span> ${yErr?"Не синхронизировано":t?"Синхронизировано в "+t:"Синхронизирую…"}</button>`}
+
+/* Соединение с проектом, который уже есть на сервере */
+const low=s=>String(s||"").trim().toLowerCase();
+function matchCases(list,rem,pd){const S=new Map((pd.sections||[]).map(s=>[s.id,s.name])),used=new Set(),pairs=[];
+  for(const key of[(c,r)=>r?`${r.made}|${low(r.title)}`:`${c.at}|${low(c.title)}`,(c,r)=>r?low(S.get(r.sectionId))+"|"+low(r.title):low(secName(c.sec))+"|"+low(c.title),(c,r)=>low((r||c).title)]){
+    const by={};list.filter(c=>!used.has(c.id)).forEach(c=>(by[key(c)]??=[]).push(c));
+    for(const r of rem){if(r.del||used.has(r.id))continue;const c=by[key(0,r)]?.shift();if(c){used.add(c.id);used.add(r.id);pairs.push([c,r])}}}
+  return pairs}
+/* Находим пары для вкладок, разделов и кейсов, которые есть и здесь, и на сервере */
+async function matchUp(l){const p=D.projects.find(p=>p.id===l.pid&&p.at===l.at),pd=await remoteProject(l.rid);if(!p||!pd)return;const rem=await remoteCases(l.rid);
+  Object.assign(l,{name:null,tabs:[],secs:[],T:{},S:{},ent:{},cur:""});const bs=blocks(p.id),tn=new Map((pd.tabs||[]).map(t=>[t.id,low(t.name)]));
+  for(const t of pd.tabs||[]){const b=bs.find(b=>low(b.name)===low(t.name)&&!Object.values(l.T).includes(b.id));if(b)l.T[t.id]=b.id}
+  for(const strict of[true,false])for(const s of pd.sections||[]){if(l.S[s.id])continue;const x=secs(p.id).find(x=>low(x.name)===low(s.name)&&!Object.values(l.S).includes(x.id)&&(!strict||low(bs.find(b=>b.id===x.block)?.name)===(tn.get(s.tabId)||"")));if(x)l.S[s.id]=x.id}
+  for(const[c,r]of matchCases(cases(p.id),rem,pd))l.ent[r.id]={i:c.id,k:r.number||0,v:r.ver};l.m=false}
+const newLink=(p,rid,sent)=>({rid,pid:p.id,at:p.at,sent,name:null,tabs:[],secs:[],T:{},S:{},ent:{},cur:"",ok:0});
+const cloudRun=(t,fn)=>async()=>{busy(t);yErr="";try{while(yBusy)await new Promise(r=>setTimeout(r,100));yBusy=true;try{await fn()}finally{yBusy=false}yDraw=true;closeM();redraw();A.cloud()}catch(e){closeM();modal("Синхронизация",`<p class="err">${esc(e.message)}</p>`,[["Назад",()=>{A.cloud();return false}]])}};
+const enable=()=>cloudRun("Отправляю на сервер",async()=>{const p=project(),l=newLink(p,crypto.randomUUID?.()||newId(),false);Y.links.push(l);try{await syncLink(l)}catch(e){if(!l.sent)Y.links=Y.links.filter(x=>x!==l);throw e}finally{saveY();srv=null}})();
+const join=(rid,into)=>cloudRun(into?"Соединяю":"Скачиваю",async()=>{const pd=await remoteProject(rid);if(!pd)throw Error("Этого проекта на сервере уже нет.");if(!(pd.v>=2))throw Error("Сначала обновите приложение на Android и откройте его: проект на сервере ещё в старом формате.");
+  let p=into;
+  if(!p){const c=JSON.stringify(D);p={id:D.next++,name:pd.name,at:Date.now()};D.projects.push(p);D.cur=p.id;/* пустой первый проект больше не нужен */const e=D.projects[0];if(e!==p&&D.projects.length===2&&![...D.cases,...D.secs,...D.blocks].some(x=>x.pid===e.id)&&!linkOf(e))D.projects.shift();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(x){D=JSON.parse(c);throw Error("В браузере закончилось место.")}V={scr:"home"};history.replaceState(V,"")}
+  const l=newLink(p,rid,true);
+  l.m=!!into;
+  Y.links.push(l);saveY();srv=null;await syncLink(l)})();
+async function joinAsk(p0){busy("Смотрю проект");try{const rem=(await remoteCases(p0.id)).filter(r=>!r.del),free=D.projects.filter(p=>!linkOf(p)).map(p=>[p,matchCases(cases(p.id),rem,p0).length]).filter(([p,n])=>n||low(p.name)===low(p0.name)&&cases(p.id).length).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(!free.length)return join(p0.id);
+  modal(`Подключить «${p0.name}»`,`<p>На сервере ${nCases(rem.length)}. Похожий проект уже есть здесь.</p><p class="mu">«Соединить»: одинаковые кейсы станут одним, а те, что есть только с одной стороны, появятся с обеих. Ничего не удалится.</p>`,[...free.map(([p,n],i)=>[`Соединить с «${p.name}» (совпало ${n})`,()=>{join(p0.id,p);return false},i?"":"p"]),["Скачать отдельным проектом",()=>{join(p0.id);return false}],["Отмена"]])
+ }catch(e){closeM();info("Синхронизация",e.message)}}
+const signIn=()=>{const m=$("#cm").value.trim().toLowerCase(),w=$("#cw").value,er=$("#cx");if(!m||!w){er.textContent="Введите почту и пароль.";er.hidden=false;return}er.hidden=true;const b=$("#ov .btns .p");b.disabled=true;
+  (async()=>{const r=await post(AUTH+"signInWithPassword?key="+CKEY,{email:m,password:w,returnSecureToken:true}),u=await post(AUTH+"lookup?key="+CKEY,{idToken:r.idToken});if(!u.users?.[0]?.emailVerified)throw Error("Почта ещё не подтверждена. Откройте ссылку из письма и войдите снова.");
+    if(Y.uid!==r.localId)Y.links=[];Object.assign(Y,{email:m,uid:r.localId,refresh:r.refreshToken});tok={id:r.idToken,exp:Date.now()+(+r.expiresIn-300)*1000};srv=null;yErr="";saveY();A.cloud();syncNow(true)})().catch(e=>{const x=$("#cx");if(x){x.textContent=e.message;x.hidden=false;b.disabled=false}})};
+function cloudView(){
+  if(!Y.refresh){modal("Синхронизация",`<p>Кейсы, статусы и баги будут одинаковыми на всех ваших устройствах: здесь и в приложении для Android.</p><p class="mu">Войдите с той же почтой и паролем, что и в приложении для Android.</p><label>Почта<input id="cm" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(Y.email)}"></label><label>Пароль<input id="cw" type="password" autocomplete="current-password"></label><p class="err" id="cx" role="alert" hidden></p>`,[["Войти",()=>{signIn();return false},"p"],["Не помню пароль",()=>{location.href="client/"}],["Закрыть"]]);return}
+  const p=project(),l=linkOf(p),free=(srv||[]).filter(s=>!s.closing&&!Y.links.some(x=>x.rid===s.id));
+  const state=l?`<p>Проект «${esc(p.name)}» синхронизируется сам, пока страница открыта.</p>${yErr?`<p class="err">${esc(yErr)}</p>`:l.ok?`<p class="mu">Последний раз: ${new Date(l.ok).toLocaleString("ru",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}</p>`:""}`:`<p>Проект «${esc(p.name)}» (${nCases(cases().length)}) пока только на этом устройстве.</p>`;
+  modal("Синхронизация",state+(srv?free.length?`<p>${l?"Ещё":"Уже"} на сервере:</p>`:"":`<p class="mu">Смотрю, что есть на сервере…</p>`),[...(l?[["Синхронизировать сейчас",()=>{for(const k in fullAt)delete fullAt[k];cloudRun("Синхронизирую",()=>syncLink(l))();return false},"p"]]:[]),
+    ...(srv&&!l&&!free.length?[["Синхронизировать этот проект",()=>{enable();return false},"p"]]:[]),
+    ...free.map(s=>[`Подключить «${s.name}»`,()=>{joinAsk(s);return false},l?"":"p"]),
+    ...(srv&&!l&&free.length?[["Отправить этот проект отдельно",()=>{enable();return false}]]:[]),
+    ...(l?[["Отключить на этом устройстве",()=>{modal("Отключить синхронизацию?",`<p>Кейсы останутся и здесь, и на сервере, но изменения больше не будут передаваться.</p>`,[["Отключить",()=>{Y.links=Y.links.filter(x=>x!==l);saveY();closeM();render();return false},"dn"],["Отмена"]]);return false}]]:[]),
+    [`Выйти (${Y.email})`,()=>{Object.assign(Y,{refresh:""});tok=null;srv=null;saveY();closeM();render();return false}],["Закрыть"]]);
+  if(!srv)ownProjects().then(r=>{srv=r;if($("#ov .md")?.getAttribute("aria-label")==="Синхронизация")cloudView()},e=>{if($("#ov .md")?.getAttribute("aria-label")==="Синхронизация")modal("Синхронизация",state+`<p class="err">${esc(e.message)}</p>`,[["Повторить",()=>{cloudView();return false},"p"],[`Выйти (${Y.email})`,()=>{Y.refresh="";tok=null;saveY();closeM();render();return false}],["Закрыть"]])})}
+A.cloud=()=>{srv=null;cloudView()};
+/* После восстановления из копии проект сверяется с сервером заново: ничего не удаляется ни там, ни здесь */
+function relink(){Y.links=Y.links.filter(l=>D.projects.some(p=>p.id===l.pid&&p.at===l.at));Y.links.forEach(l=>{l.m=true});try{saveY()}catch(e){}syncNow(true)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow(true);else if(yT)syncNow(true)});addEventListener("online",()=>syncNow(true));
+setInterval(()=>{if(!document.hidden)syncNow()},5000);
+
 /* Другая вкладка браузера изменила данные */
-addEventListener("storage",e=>{if(e.key===KEY&&e.newValue){try{D=JSON.parse(e.newValue)}catch(x){return}if(V.scr!=="edit")render()}});
+addEventListener("storage",e=>{if(e.key===YK)loadY();if(e.key===KEY&&e.newValue){try{D=JSON.parse(e.newValue)}catch(x){return}if(V.scr!=="edit")render()}});
 addEventListener("beforeunload",e=>{if(E&&dirty())e.preventDefault()});
 
-load();history.replaceState({scr:"home"},"");render();cleanup();navigator.storage?.persist?.().catch(()=>{});
+load();loadY();history.replaceState({scr:"home"},"");render();cleanup();navigator.storage?.persist?.().catch(()=>{});
 if(damaged)info("Данные не прочитались","Сохранённые кейсы повреждены. Ничего не меняйте и восстановите данные из копии.");
 </script></body></html>

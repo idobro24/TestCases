@@ -14,6 +14,7 @@ import com.example.testcases.data.BackupContents
 import com.example.testcases.data.BackupException
 import com.example.testcases.data.Block
 import com.example.testcases.data.BugFiles
+import com.example.testcases.data.CloudSync
 import com.example.testcases.data.CsvImport
 import com.example.testcases.data.ImportResult
 import com.example.testcases.data.ParsedCase
@@ -237,7 +238,11 @@ class TestCaseViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun get(id: Long): TestCase? = dao.getById(id)
 
-    fun save(testCase: TestCase, onDone: () -> Unit) {
+    /**
+     * [original] — каким кейс был, когда его открыли. Меняем только то, что правили в форме:
+     * статус или текст мог за это время прийти с другого устройства.
+     */
+    fun save(testCase: TestCase, original: TestCase? = null, onDone: () -> Unit) {
         viewModelScope.launch {
             if (testCase.id == 0L) {
                 val pid = _currentProjectId.value
@@ -246,10 +251,36 @@ class TestCaseViewModel(app: Application) : AndroidViewModel(app) {
                     dao.insert(testCase.copy(projectId = pid, number = dao.maxNumber(pid) + 1))
                 }
             } else {
-                dao.update(testCase.copy(updatedAt = System.currentTimeMillis()))
+                db.withTransaction {
+                    val now = System.currentTimeMillis()
+                    val current = dao.getById(testCase.id)
+                    if (current == null) {
+                        // Пока кейс был открыт, его удалили на другом устройстве: правки не теряем
+                        dao.insert(testCase.copy(number = dao.maxNumber(testCase.projectId) + 1, updatedAt = now))
+                    } else {
+                        dao.update(mergeEdit(current, testCase, original ?: current).copy(updatedAt = now))
+                    }
+                }
             }
             onDone()
         }
+    }
+
+    private fun mergeEdit(now: TestCase, edited: TestCase, old: TestCase): TestCase {
+        fun <T> pick(field: (TestCase) -> T): T = if (field(edited) == field(old)) field(now) else field(edited)
+        return now.copy(
+            title = pick { it.title },
+            description = pick { it.description },
+            preconditions = pick { it.preconditions },
+            steps = pick { it.steps },
+            expectedResult = pick { it.expectedResult },
+            priority = pick { it.priority },
+            status = pick { it.status },
+            sectionId = pick { it.sectionId },
+            hasBug = pick { it.hasBug },
+            bugDescription = pick { it.bugDescription },
+            bugScreens = pick { it.bugScreens }
+        )
     }
 
     fun delete(testCase: TestCase) {
@@ -457,6 +488,7 @@ class TestCaseViewModel(app: Application) : AndroidViewModel(app) {
                     sectionDao.insertAll(restoredSections)
                     dao.insertAll(numbered)
                 }
+                CloudSync.relink(getApplication<Application>())
                 true
             } catch (e: Exception) {
                 false

@@ -94,7 +94,7 @@ fun BackupMenu(vm: TestCaseViewModel) {
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Общий доступ") },
+                text = { Text("Синхронизация и доступ") },
                 onClick = {
                     open = false
                     showCloud = true

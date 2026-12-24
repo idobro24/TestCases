@@ -16,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,7 +47,7 @@ import java.util.Locale
 
 private const val CLIENT_URL = "https://idobro24.github.io/TestCases/client/"
 
-/** Окно «Общий доступ»: вход, приглашение заказчика в текущий проект и состояние синхронизации. */
+/** Окно «Синхронизация и доступ»: одинаковые проекты на своих устройствах и приглашение заказчика. */
 @Composable
 fun CloudShareDialog(vm: TestCaseViewModel, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -64,7 +65,7 @@ fun CloudShareDialog(vm: TestCaseViewModel, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Общий доступ") },
+        title = { Text("Синхронизация и доступ") },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
@@ -72,6 +73,23 @@ fun CloudShareDialog(vm: TestCaseViewModel, onDismiss: () -> Unit) {
             ) {
                 if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
+                if (state.email != null) {
+                    if (state.extra.isNotEmpty()) {
+                        CloudLabel("На сервере")
+                        CloudHint("Проекты с других ваших устройств. Подключите, чтобы они появились здесь.")
+                        state.extra.forEach { p ->
+                            Text(p.name.ifEmpty { "Без названия" })
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Button(
+                                    enabled = !state.busy,
+                                    onClick = { CloudSync.connect(context, p) { vm.selectProject(it) } }
+                                ) { Text("Подключить") }
+                                TextButton(enabled = !state.busy, onClick = { confirmDelete = p }) { Text("Удалить") }
+                            }
+                        }
+                    }
+                }
 
                 when {
                     state.email == null -> SignInForm(state)
@@ -81,16 +99,6 @@ fun CloudShareDialog(vm: TestCaseViewModel, onDismiss: () -> Unit) {
                 }
 
                 if (state.email != null) {
-                    if (state.extra.isNotEmpty()) {
-                        CloudLabel("Ещё на сервере")
-                        CloudHint("Эти проекты не связаны с проектами на этом устройстве, но приглашённые их видят.")
-                        state.extra.forEach { p ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(p.name.ifEmpty { "Без названия" }, Modifier.weight(1f))
-                                TextButton(enabled = !state.busy, onClick = { confirmDelete = p }) { Text("Удалить") }
-                            }
-                        }
-                    }
                     CloudLabel("Аккаунт")
                     Text(state.email.orEmpty())
                     TextButton(enabled = !state.busy, onClick = { CloudSync.signOut(context) }) { Text("Выйти") }
@@ -106,8 +114,8 @@ fun CloudShareDialog(vm: TestCaseViewModel, onDismiss: () -> Unit) {
             title = { Text("Закрыть доступ к «${project.name}»?") },
             text = {
                 Text(
-                    "Проект удалится с сервера, и заказчик больше не увидит его. " +
-                        "В приложении останутся все кейсы, статусы и баги, в том числе отмеченные заказчиком."
+                    "Проект удалится с сервера: заказчик больше не увидит его, а ваши устройства перестанут обмениваться изменениями. " +
+                        "На каждом устройстве останутся все кейсы, статусы и баги."
                 )
             },
             confirmButton = {
@@ -120,11 +128,41 @@ fun CloudShareDialog(vm: TestCaseViewModel, onDismiss: () -> Unit) {
         )
     }
 
+    state.offer?.let { offer ->
+        AlertDialog(
+            onDismissRequest = { CloudSync.cancelOffer() },
+            title = { Text("Подключить «${offer.server.name}»") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        "На сервере ${offer.caseCount} ${plural(offer.caseCount, "кейс", "кейса", "кейсов")}. " +
+                            "Похожий проект уже есть здесь."
+                    )
+                    CloudHint(
+                        "«Соединить»: одинаковые кейсы станут одним, а те, что есть только с одной стороны, " +
+                            "появятся с обеих. Ничего не удалится."
+                    )
+                    offer.matches.forEach { (p, count) ->
+                        Button(
+                            onClick = { CloudSync.connectTo(context, offer.server, p) { vm.selectProject(it) } },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Соединить с «${p.name}» (совпало $count)") }
+                    }
+                    OutlinedButton(
+                        onClick = { CloudSync.connectTo(context, offer.server, null) { vm.selectProject(it) } },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Скачать отдельным проектом") }
+                }
+            },
+            confirmButton = { TextButton(onClick = { CloudSync.cancelOffer() }) { Text("Отмена") } }
+        )
+    }
+
     confirmDelete?.let { p ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text("Удалить «${p.name}» с сервера?") },
-            text = { Text("Удалятся кейсы этого проекта на сервере вместе со статусами и багами. Отменить это нельзя.") },
+            text = { Text("Удалятся кейсы этого проекта на сервере вместе со статусами и багами. На устройствах, где он есть, всё останется. Отменить это нельзя.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = null
@@ -143,7 +181,10 @@ private fun SignInForm(state: CloudState) {
     // Пароль не сохраняем даже на время поворота экрана
     var password by remember { mutableStateOf("") }
 
-    Text("Войдите с той же почтой и паролем, с которыми вы зарегистрировались на странице для заказчика.")
+    Text(
+        "После входа кейсы, статусы и баги будут одинаковыми здесь и в веб-версии на телефоне. " +
+            "Войдите с почтой и паролем, с которыми вы зарегистрировались на странице для заказчика."
+    )
     CloudField(email, "Почта", KeyboardType.Email) { email = it }
     CloudField(password, "Пароль", KeyboardType.Password) { password = it }
     Button(
@@ -159,15 +200,20 @@ private fun ShareForm(project: Project, caseCount: Int, state: CloudState) {
     val context = LocalContext.current
     var client by rememberSaveable { mutableStateOf("") }
 
-    Text(
-        "Проект «${project.name}» ($caseCount ${plural(caseCount, "кейс", "кейса", "кейсов")}) загрузится на сервер. " +
-            "Приглашённый увидит только этот проект, сможет ставить статусы и описывать баги. Скриншоты не загружаются."
-    )
-    CloudField(client, "Почта заказчика", KeyboardType.Email) { client = it }
+    Text("Проект «${project.name}» ($caseCount ${plural(caseCount, "кейс", "кейса", "кейсов")}) пока только на этом устройстве.")
     Button(
-        enabled = !state.busy && isEmail(client),
-        onClick = { CloudSync.share(context, project, listOf(client)) },
+        enabled = !state.busy,
+        onClick = { CloudSync.share(context, project) },
         modifier = Modifier.fillMaxWidth()
+    ) { Text("Синхронизировать этот проект") }
+    CloudHint("Кейсы, статусы и баги будут одинаковыми на всех ваших устройствах. Скриншоты не передаются.")
+
+    CloudLabel("Показать заказчику")
+    CloudHint("Приглашённый увидит только этот проект, сможет ставить статусы и описывать баги.")
+    CloudField(client, "Почта заказчика", KeyboardType.Email) { client = it }
+    TextButton(
+        enabled = !state.busy && isEmail(client),
+        onClick = { CloudSync.share(context, project, listOf(client)) }
     ) { Text("Открыть доступ") }
 }
 
@@ -176,7 +222,7 @@ private fun SharedInfo(project: Project, shared: SharedProject, state: CloudStat
     val context = LocalContext.current
     var client by rememberSaveable { mutableStateOf("") }
 
-    Text("Проект «${project.name}» открыт. Обновляется сам, пока приложение на экране.")
+    Text("Проект «${project.name}» синхронизируется сам, пока приложение на экране.")
     if (shared.error != null) {
         if (shared.error != state.error) {
             Text("Не синхронизировано. ${shared.error}", color = MaterialTheme.colorScheme.error)
@@ -187,7 +233,7 @@ private fun SharedInfo(project: Project, shared: SharedProject, state: CloudStat
     }
     TextButton(enabled = !state.busy, onClick = { CloudSync.syncNow(context) }) { Text("Синхронизировать сейчас") }
 
-    CloudLabel("Приглашены")
+    CloudLabel("Приглашённые заказчики")
     if (shared.members.isEmpty()) CloudHint("Пока никого")
     shared.members.forEach { m ->
         Row(verticalAlignment = Alignment.CenterVertically) {

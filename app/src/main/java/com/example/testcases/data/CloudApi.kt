@@ -12,16 +12,13 @@ class CloudException(message: String, val code: String = "") : Exception(message
 
 internal class CloudTokens(val idToken: String, val refreshToken: String, val uid: String, val expiresAt: Long)
 
-/** Кейс, прочитанный с сервера. */
-internal class RemoteCase(
-    val id: String,
-    val contentHash: String,
-    val status: String,
-    val hasBug: Boolean,
-    val bugText: String,
-    val updatedAt: String,
-    val updateTime: String
-)
+/** Документ с сервера: поля уже переведены в обычные значения (числа — Double, время — строка). */
+internal class RemoteDoc(val id: String, val fields: Map<String, Any?>, val version: String) {
+    fun text(name: String): String = fields[name] as? String ?: ""
+    fun number(name: String): Double? = fields[name] as? Double
+    fun flag(name: String): Boolean = fields[name] == true
+    fun list(name: String): List<Any?> = fields[name] as? List<*> ?: emptyList<Any?>()
+}
 
 /**
  * Запросы к Firebase обычным HTTPS, без дополнительных библиотек.
@@ -78,34 +75,55 @@ internal object CloudApi {
     // ------------------------------------------------------------------ чтение
 
     /** Кейсы проекта; если задан [after] — только изменённые позже этого времени. */
-    fun cases(token: String, remoteId: String, after: String?): List<RemoteCase> {
+    fun cases(token: String, remoteId: String, after: String?): List<RemoteDoc> {
         val query = JSONObject().put("from", JSONArray().put(JSONObject().put("collectionId", "cases")))
         if (after != null) {
             query.put("where", filter("updatedAt", "GREATER_THAN", JSONObject().put("timestampValue", after)))
         }
-        return runQuery(token, "$DOCS/projects/$remoteId", query).map { d ->
-            val f = d.optJSONObject("fields") ?: JSONObject()
-            RemoteCase(
-                id = d.getString("name").substringAfterLast('/'),
-                contentHash = value(f, "h", "stringValue"),
-                status = value(f, "status", "stringValue"),
-                hasBug = f.optJSONObject("hasBug")?.optBoolean("booleanValue", false) ?: false,
-                bugText = value(f, "bugText", "stringValue"),
-                updatedAt = value(f, "updatedAt", "timestampValue"),
-                updateTime = d.getString("updateTime")
-            )
-        }
+        return runQuery(token, projectPath(remoteId), query)
     }
 
-    /** Все проекты владельца на сервере: id и название. */
-    fun ownProjects(token: String, uid: String): List<Pair<String, String>> {
+    /** Все проекты владельца на сервере. */
+    fun ownProjects(token: String, uid: String): List<RemoteDoc> {
         val query = JSONObject()
             .put("from", JSONArray().put(JSONObject().put("collectionId", "projects")))
             .put("where", filter("owner", "EQUAL", text(uid)))
-        return runQuery(token, DOCS, query).map { d ->
-            d.getString("name").substringAfterLast('/') to
-                value(d.optJSONObject("fields") ?: JSONObject(), "name", "stringValue")
+        return runQuery(token, DOCS, query)
+    }
+
+    /** Проект с сервера; null — его там больше нет. */
+    fun project(token: String, uid: String, remoteId: String): RemoteDoc? = try {
+        val body = JSONObject().put("documents", JSONArray().put(projectPath(remoteId)))
+        val found = JSONArray(post("$storeUrl/$DOCS:batchGet", body.toString(), token)).getJSONObject(0).optJSONObject("found")
+        found?.let { document(it) }
+    } catch (e: CloudException) {
+        // Для удалённого проекта правила отвечают «нет доступа»: проверяем по списку
+        if (e.code != "PERMISSION_DENIED") throw e
+        ownProjects(token, uid).firstOrNull { it.id == remoteId }
+    }
+
+    private fun document(d: JSONObject) = RemoteDoc(
+        d.getString("name").substringAfterLast('/'), decode(d.optJSONObject("fields")), d.getString("updateTime")
+    )
+
+    private fun decode(fields: JSONObject?): Map<String, Any?> {
+        val out = LinkedHashMap<String, Any?>()
+        fields?.keys()?.forEach { out[it] = decodeValue(fields.getJSONObject(it)) }
+        return out
+    }
+
+    private fun decodeValue(v: JSONObject): Any? = when {
+        v.has("stringValue") -> v.getString("stringValue")
+        v.has("integerValue") -> v.getString("integerValue").toDouble()
+        v.has("doubleValue") -> v.getDouble("doubleValue")
+        v.has("booleanValue") -> v.getBoolean("booleanValue")
+        v.has("timestampValue") -> v.getString("timestampValue")
+        v.has("arrayValue") -> {
+            val a = v.getJSONObject("arrayValue").optJSONArray("values") ?: JSONArray()
+            (0 until a.length()).map { decodeValue(a.getJSONObject(it)) }
         }
+        v.has("mapValue") -> decode(v.getJSONObject("mapValue").optJSONObject("fields"))
+        else -> null
     }
 
     private fun filter(field: String, op: String, value: JSONObject) = JSONObject().put(
@@ -113,15 +131,12 @@ internal object CloudApi {
         JSONObject().put("field", JSONObject().put("fieldPath", field)).put("op", op).put("value", value)
     )
 
-    private fun runQuery(token: String, parent: String, query: JSONObject): List<JSONObject> {
+    private fun runQuery(token: String, parent: String, query: JSONObject): List<RemoteDoc> {
         val rows = JSONArray(
             post("$storeUrl/$parent:runQuery", JSONObject().put("structuredQuery", query).toString(), token)
         )
-        return (0 until rows.length()).mapNotNull { rows.getJSONObject(it).optJSONObject("document") }
+        return (0 until rows.length()).mapNotNull { i -> rows.getJSONObject(i).optJSONObject("document")?.let { document(it) } }
     }
-
-    private fun value(fields: JSONObject, name: String, type: String): String =
-        fields.optJSONObject(name)?.optString(type, "") ?: ""
 
     // ------------------------------------------------------------------ запись
 
@@ -130,6 +145,12 @@ internal object CloudApi {
 
     fun text(v: String): JSONObject = JSONObject().put("stringValue", v)
     fun number(v: Int): JSONObject = JSONObject().put("integerValue", v.toString())
+    fun number(v: Long): JSONObject = JSONObject().put("integerValue", v.toString())
+
+    /** Целое число пишем целым, дробное — дробным. */
+    fun number(v: Double): JSONObject =
+        if (v == Math.rint(v)) number(v.toLong()) else JSONObject().put("doubleValue", v)
+
     fun flag(v: Boolean): JSONObject = JSONObject().put("booleanValue", v)
     fun empty(): JSONObject = JSONObject().put("nullValue", JSONObject.NULL)
     fun list(items: List<JSONObject>): JSONObject =
